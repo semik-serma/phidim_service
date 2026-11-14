@@ -37,35 +37,51 @@ test('reply failures expose validation, authentication, network and invalid resp
   const controller = new AbortController(); controller.abort();
   await assert.rejects(postDjangoReply({...valid, signal: controller.signal, fetchImpl: async (_, options) => options.signal.throwIfAborted()}), {name: 'AbortError'});
 });
-test('post sends required identity, actual article, trimmed text and access token', async () => {
+test('post sends the article and content contract with the access token', async () => {
   let request;
-  const saved = await postDjangoComment({userId: '23', articleId: 17, text: ' hello ', token: 'access-token', baseUrl,
-    fetchImpl: async (url, options) => {request = {url, ...options}; return Response.json({id: 8, user: 23, article: 17, text: 'hello'});}});
+  const saved = await postDjangoComment({articleId: 17, text: ' hello ', token: 'access-token', baseUrl,
+    fetchImpl: async (url, options) => {request = {url, ...options}; return Response.json({id: 8, user: 'semikserma+8000@gmail.com', article: 17, content: 'hello', created_at: '2026-11-11T06:55:35.354676Z'});}});
   assert.equal(request.url, 'http://localhost:8000/comments/');
   assert.equal(request.method, 'POST');
   assert.equal(request.headers.Authorization, 'Bearer access-token');
-  assert.deepEqual(JSON.parse(request.body), {user: 23, article: 17, text: 'hello'});
+  assert.deepEqual(JSON.parse(request.body), {article: '17', content: 'hello'});
   assert.equal(saved.djangoId, 8);
-  assert.equal(saved.author.id, 23);
+  assert.equal(saved.author.name, 'semikserma+8000@gmail.com');
+  assert.equal(saved.text, 'hello');
 });
 test('invalid input or missing authentication never sends a request', async () => {
-  const valid = {userId: '23', articleId: 17, text: 'hello', token: 'token', fetchImpl: () => assert.fail('Unexpected request')};
-  for (const invalid of [{userId: null}, {userId: 'USR-1'}, {articleId: null}, {text: '  '}, {token: ''}]) {
+  const valid = {articleId: 17, text: 'hello', token: 'token', fetchImpl: () => assert.fail('Unexpected request')};
+  for (const invalid of [{articleId: null}, {articleId: 'bad'}, {text: '  '}, {token: ''}]) {
     await assert.rejects(postDjangoComment({...valid, ...invalid}));
   }
 });
 test('posting preserves validation, authentication and network errors', async () => {
-  const options = {userId: 23, articleId: 17, text: 'hello', token: 'token'};
+  const options = {articleId: 17, text: 'hello', token: 'token'};
   await assert.rejects(postDjangoComment({...options, fetchImpl: async () => Response.json({text: ['Too long.']}, {status: 400})}), /Too long/);
   await assert.rejects(postDjangoComment({...options, fetchImpl: async () => new Response('', {status: 401})}), /session expired/);
   await assert.rejects(postDjangoComment({...options, fetchImpl: async () => {throw new Error('Offline');}}), /Offline/);
   await assert.rejects(postDjangoComment({...options, fetchImpl: async () => Response.json({})}), /invalid comment/);
 });
+test('load comments sends authentication on every page of the creation endpoint', async () => {
+  let calls = 0;
+  await fetchDjangoComments(17, {baseUrl, token: 'access-token', fetchImpl: async (url, options) => {
+    assert.equal(new URL(url).pathname, '/comments/');
+    assert.equal(options.headers.Authorization, 'Bearer access-token');
+    assert.equal(options.cache, 'no-store');
+    return Response.json({results: [], next: ++calls === 1 ? '?page=2' : null});
+  }});
+  assert.equal(calls, 2);
+  await fetchDjangoComments(17, {baseUrl, token: '', fetchImpl: async (_, options) => {
+    assert.equal('Authorization' in options.headers, false);
+    return Response.json([]);
+  }});
+});
+
 test('load comments filters by article and follows pagination', async () => {
   const urls = [];
   const comments = await fetchDjangoComments(17, {baseUrl, fetchImpl: async url => {
     urls.push(url);
-    return Response.json(urls.length === 1 ? {results: [{id: 1, article: 17, text: 'one'}, {id: 99, article: 2, text: 'unrelated'}], next: '?page=2'} : {results: [{id: 2, article: 17, text: 'two', user: {id: 3, username: 'sam'}}], next: null});
+    return Response.json(urls.length === 1 ? {results: [{id: 1, article: 17, content: 'one'}, {id: 99, article: 2, content: 'unrelated'}], next: '?page=2'} : {results: [{id: 2, article: 17, content: 'two', user: {id: 3, username: 'sam'}}], next: null});
   }});
   assert.ok(urls.every(url => new URL(url).searchParams.get('article') === '17'));
   assert.deepEqual(comments.map(c => c.text), ['one', 'two']);

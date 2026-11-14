@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BriefcaseBusiness, ChevronLeft, ChevronRight, LogOut, Menu, ShieldCheck, X, MessageSquare } from "lucide-react";
+import { BriefcaseBusiness, ChevronLeft, ChevronRight, LogOut, Menu, ShieldCheck, X, MessageSquare, UserRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { fetchBookings } from "@/services/bookingService";
 import BookingLiveLocationButton from "./BookingLiveLocationButton";
 import TechnicianSearchPage from "./TechnicianSearchPage";
+import UserProfileTab from "./UserProfileTab";
 import styles from "./UserDashboardNewUI.module.css";
 
 function technicianName(technician) {
@@ -24,7 +25,7 @@ function scheduledDate(value) {
   }).format(date) + " (Nepal time)";
 }
 
-export default function UserDashboardNewUI() {
+export default function UserDashboardNewUI({ initialTab = "bookings" } = {}) {
   const router = useRouter();
   const { user, logout, isAuthenticated, isLoading: authLoading } = useAuth();
   const allowed = !authLoading && isAuthenticated && ["USER", "ADMIN"].includes(user?.role);
@@ -33,7 +34,7 @@ export default function UserDashboardNewUI() {
   const [bookingState, setBookingState] = useState({ owner: null, revision: -1, bookings: [], loading: true, error: "" });
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [tab, setTab] = useState("bookings");
+  const [tab, setTab] = useState(["bookings", "create", "profile"].includes(initialTab) ? initialTab : "bookings");
 
   const current = owner && bookingState.owner === owner && bookingState.revision === revision;
   const bookings = current ? bookingState.bookings : [];
@@ -76,6 +77,9 @@ export default function UserDashboardNewUI() {
           <a href="#create-booking" aria-current={tab === "create" ? "page" : undefined} className={tab === "create" ? styles.activeLink : styles.navLink} onClick={() => { setTab("create"); setMobileOpen(false); }} title="Create Booking">
             <BriefcaseBusiness size={20} aria-hidden="true" /><span>Create Booking</span>
           </a>
+          <a href="#profile" aria-current={tab === "profile" ? "page" : undefined} className={tab === "profile" ? styles.activeLink : styles.navLink} onClick={() => { setTab("profile"); setMobileOpen(false); }} title="Profile">
+            <UserRound size={20} aria-hidden="true" /><span>Profile</span>
+          </a>
           <button type="button" onClick={logout} className={styles.logout} aria-label="Logout" title="Logout">
             <LogOut size={19} aria-hidden="true" /><span>Logout</span>
           </button>
@@ -92,6 +96,7 @@ export default function UserDashboardNewUI() {
         </header>
         <main className={styles.content}>
         {tab === "create" && <div id="create-booking"><TechnicianSearchPage key={owner} embedded onCreated={() => setRevision(value => value + 1)} onViewBookings={() => setTab("bookings")} /></div>}
+        {tab === "profile" && <UserProfileTab key={owner} owner={owner} />}
         {tab === "bookings" && (
         <section id="my-bookings" aria-labelledby="my-bookings-title" className={styles.card}>
           <div className={styles.cardHeader}>

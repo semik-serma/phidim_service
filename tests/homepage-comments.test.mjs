@@ -43,7 +43,7 @@ function harness({authenticated = true, load = async () => [], post, reply} = {}
 
 test('posting waits for persistence, prevents duplicates and displays saved comment', async () => {
   let resolvePost, calls = 0;
-  const h = harness({post: args => {calls++; assert.equal(args.userId, '23'); assert.equal(args.articleId, 17); return new Promise(resolve => {resolvePost = resolve;});}});
+  const h = harness({post: args => {calls++; assert.equal(args.articleId, 17); assert.equal(args.text, 'hello'); assert.equal('userId' in args, false); return new Promise(resolve => {resolvePost = resolve;});}});
   await h.ready(); const tree = h.open(); const submit = find(tree, n => n.type === 'form').props.onSubmit;
   const pending = submit({preventDefault() {}}); await submit({preventDefault() {}});
   assert.equal(calls, 1);

@@ -23,6 +23,7 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { playMessageChime } from "@/lib/chatStore";
 import { djangoBrowserUrl } from "@/lib/djangoClient";
+import { DemoVideoCallButton } from "@/components/calls/DemoVideoCall";
 
 const IMAGE_FILE_EXTENSIONS = new Set(["avif", "bmp", "gif", "jfif", "jpeg", "jpg", "png", "svg", "webp"]);
 
@@ -577,7 +578,7 @@ export function BookingChatModal({ booking, onClose }) {
           <div className="flex items-center gap-2">
             {/* Connection Status Pill */}
             <div
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold ${
+              className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold ${
                 connectionStatus === "connected"
                   ? "bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300"
                   : connectionStatus === "connecting"
@@ -608,6 +609,7 @@ export function BookingChatModal({ booking, onClose }) {
               </button>
             )}
 
+            <DemoVideoCallButton partner={{ name: counterpartName, role: counterpartRole }} localName={myName} bookingId={bookingId} />
 
           </div>
         </header>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Home, Menu, LogOut } from "lucide-react";
 
-export function TechnicianTopNavbar({ setMobileOpen, onLogout }) {
+export function TechnicianTopNavbar({ activeTab, setMobileOpen, onLogout }) {
   return (
     <header className="sticky top-0 z-30 h-[58px] bg-white/85 dark:bg-[#050e0b]/85 backdrop-blur-xl border-b border-slate-200/80 dark:border-emerald-900/30 px-4 sm:px-6 transition-colors duration-300">
       <div className="flex items-center justify-between h-full gap-3 max-w-7xl mx-auto">
@@ -20,7 +20,7 @@ export function TechnicianTopNavbar({ setMobileOpen, onLogout }) {
           <div className="leading-tight min-w-0">
             <div className="flex items-center gap-1.5 min-w-0">
               <h1 className="text-sm sm:text-base font-black text-slate-900 dark:text-white tracking-tight capitalize truncate">
-                My Bookings
+                {activeTab === "profile" ? "Profile" : "My Bookings"}
               </h1>
             </div>
           </div>

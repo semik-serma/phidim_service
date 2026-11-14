@@ -4,14 +4,18 @@ import { useState } from "react";
 import { TechnicianSidebar } from "../../components/technician-dashboard/TechnicianSidebar";
 import { TechnicianTopNavbar } from "../../components/technician-dashboard/TechnicianTopNavbar";
 import { TechnicianBookings } from "../../components/technician-dashboard/TechnicianBookings";
+import { TechnicianProfile } from "../../components/technician-dashboard/TechnicianProfile";
+import { useRouter } from "next/navigation";
 import { MobileTechnicianBottomNav } from "../../components/technician-dashboard/MobileTechnicianBottomNav";
 import { useAuth } from "@/context/AuthContext";
 import RoleGuard from "../../components/RoleGuard";
 import { LogoutConfirmModal } from "../../components/LogoutConfirmModal";
 
-export default function TechnicianDashboardPage() {
+export default function TechnicianDashboardPage({ initialTab = "my-jobs" }) {
   const { logout } = useAuth();
-  const activeTab = "my-jobs";
+  const router = useRouter();
+  const activeTab = initialTab === "profile" ? "profile" : "my-jobs";
+  const onNavigate = (tab) => router.push(tab === "profile" ? "/technician/profile" : "/technician/dashboard");
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isLogoutOpen, setIsLogoutOpen] = useState(false);
@@ -32,6 +36,7 @@ export default function TechnicianDashboardPage() {
       {/* Dark Left Sidebar */}
       <TechnicianSidebar
         activeTab={activeTab}
+        onNavigate={onNavigate}
         collapsed={collapsed}
         setCollapsed={setCollapsed}
         mobileOpen={mobileOpen}
@@ -47,13 +52,14 @@ export default function TechnicianDashboardPage() {
       >
         {/* Top Navbar */}
         <TechnicianTopNavbar
+          activeTab={activeTab}
           setMobileOpen={setMobileOpen}
           onLogout={() => setIsLogoutOpen(true)}
         />
 
         {/* Main Body */}
         <main className="flex-1 p-3.5 sm:p-5 lg:p-6 space-y-5 max-w-[1360px] mx-auto w-full">
-          <TechnicianBookings />
+          {activeTab === "profile" ? <TechnicianProfile /> : <TechnicianBookings />}
         </main>
 
         {/* Footer */}
@@ -63,7 +69,7 @@ export default function TechnicianDashboardPage() {
       </div>
 
       {/* Mobile Bottom Navigation */}
-      <MobileTechnicianBottomNav activeTab={activeTab} onLogout={() => setIsLogoutOpen(true)} />
+      <MobileTechnicianBottomNav activeTab={activeTab} onNavigate={onNavigate} onLogout={() => setIsLogoutOpen(true)} />
 
       {/* Logout Confirmation Modal */}
       <LogoutConfirmModal

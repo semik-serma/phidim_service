@@ -31,6 +31,8 @@ test('homepage displays real article states without cached dummy content', async
   const collapsed = render({1: article, 2: 'ready'});
   assert.match(collapsed, /Real Django article/);
   assert.match(collapsed, /media\/photo.jpg/);
+  assert.match(collapsed, /md:grid-cols-\[minmax\(240px,38%\)_minmax\(0,1fr\)\]/);
+  assert.match(collapsed, /object-cover/);
   assert.match(collapsed, /Read more/);
   assert.match(collapsed, /aria-expanded="false"/);
   assert.doesNotMatch(collapsed, /DhanRaj|Ramesh|Translate|IT Founder/);

@@ -54,21 +54,23 @@ export function normalizeDjangoReply(reply) {
 export function normalizeDjangoComment(c) {
   if (!c) return null;
   const author = c.author || (typeof c.user === "object" ? c.user : null) || {};
+  const scalarUser = typeof c.user === "string" ? c.user : "";
+  const content = c.content ?? c.text ?? "";
   return {
     id: `django-cmt-${c.id}`,
     djangoId: c.id,
     author: {
-      id: author.id ?? c.user,
-      username: author.username || "member",
-      name: author.displayName || author.name || author.username || "Community Member",
+      id: author.id ?? (typeof c.user === "number" ? c.user : null),
+      username: author.username || scalarUser || "member",
+      name: author.displayName || author.name || author.username || scalarUser || "Community Member",
       avatarUrl: djangoBrowserUrl(author.avatarUrl || author.avatar || "") || "/logo.png",
       role: author.role || "Member",
     },
     translations: {
-      Nepali: c.text,
-      English: c.text,
+      Nepali: content,
+      English: content,
     },
-    text: c.text,
+    text: content,
     likes: c.likes || 0,
     dislikes: 0,
     createdAt: formatRelativeTime(c.created_at),
@@ -81,7 +83,7 @@ export function normalizeDjangoComment(c) {
 /**
  * Fetch all comments from Django backend
  */
-export async function fetchDjangoComments(articleId, { signal, fetchImpl = djangoFetch, baseUrl = DJANGO_API_BASE_URL } = {}) {
+export async function fetchDjangoComments(articleId, { signal, token = readAccessToken(), fetchImpl = djangoFetch, baseUrl = DJANGO_API_BASE_URL } = {}) {
   if (!articleId) throw new Error("An article is required to load comments.");
   const base = new URL(baseUrl.replace(/\/+$/, "") + "/");
   let url = new URL("comments/", base);
@@ -91,7 +93,11 @@ export async function fetchDjangoComments(articleId, { signal, fetchImpl = djang
   while (url) {
     if (visited.has(url.href)) throw new Error("Repeated comments pagination URL");
     visited.add(url.href);
-    const response = await fetchImpl(url.href, { signal, cache: "no-store", headers: { Accept: "application/json" } });
+    const response = await fetchImpl(url.href, {
+      signal,
+      cache: "no-store",
+      headers: { Accept: "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) },
+    });
     if (!response.ok) throw new Error("Unable to load comments (" + response.status + ")");
     const data = await response.json();
     const page = Array.isArray(data) ? data : data?.results;
@@ -111,17 +117,16 @@ function readAccessToken() {
   return cookie ? cookie.slice("phidim_access_token=".length) : "";
 }
 
-export async function postDjangoComment({ text, articleId, userId, token = readAccessToken(), signal, fetchImpl = djangoFetch, baseUrl = DJANGO_API_BASE_URL }) {
+export async function postDjangoComment({ text, articleId, token = readAccessToken(), signal, fetchImpl = djangoFetch, baseUrl = DJANGO_API_BASE_URL }) {
   const trimmed = typeof text === "string" ? text.trim() : "";
   if (!trimmed) throw new Error("Please enter a comment.");
-  if (!articleId) throw new Error("An article is required to comment.");
-  if (!/^[1-9]\d*$/.test(String(userId ?? ""))) throw new Error("Please sign in with a valid user account to comment.");
+  if (!/^[1-9]\d*$/.test(String(articleId ?? ""))) throw new Error("An article is required to comment.");
   if (!token) throw new Error("Please sign in again to comment.");
   const response = await fetchImpl(baseUrl.replace(/\/+$/, "") + "/comments/", {
     method: "POST",
     signal,
     headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-    body: JSON.stringify({ user: Number(userId), article: articleId, text: trimmed }),
+    body: JSON.stringify({ article: String(articleId), content: trimmed }),
   });
   if (!response.ok) {
     const data = await response.json().catch(() => null);
@@ -129,7 +134,7 @@ export async function postDjangoComment({ text, articleId, userId, token = readA
     throw new Error(response.status === 401 ? "Your session expired. Please sign in again." : detail || "Unable to post comment (" + response.status + "). Please try again.");
   }
   const created = await response.json();
-  if (!created?.id || typeof created.text !== "string") throw new Error("The server returned an invalid comment. Refresh comments before retrying.");
+  if (!created?.id || typeof (created.content ?? created.text) !== "string") throw new Error("The server returned an invalid comment. Refresh comments before retrying.");
   return normalizeDjangoComment(created);
 }
 

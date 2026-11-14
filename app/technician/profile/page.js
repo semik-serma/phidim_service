@@ -9,5 +9,5 @@ export const metadata = { title: "Technician Profile" };
 
 export default async function TechnicianProfilePage() {
   await requireRoles([ROLES.TECHNICIAN]);
-  return <TechnicianDashboardPage initialTab="documents" />;
+  return <TechnicianDashboardPage initialTab="profile" />;
 }

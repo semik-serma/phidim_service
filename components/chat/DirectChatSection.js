@@ -47,6 +47,7 @@ import { getMyFriendsList, subscribeFriendsStore } from "@/lib/friendStore.js";
 import { useAuth } from "@/context/AuthContext";
 import { UserAvatar } from "@/components/UserAvatar";
 import { useCall } from "@/components/calls/CallProvider";
+import { DemoVideoCallButton } from "@/components/calls/DemoVideoCall";
 import { fetchWithFailover } from "@/lib/apiClient";
 import { triggerBackendWarning, BACKEND_READY } from "@/lib/backendWarning";
 
@@ -491,15 +492,7 @@ export function DirectChatSection({
                     <span className="hidden lg:inline">Voice Call</span>
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={() => handleInitiateCall("video")}
-                    className="p-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white transition-all cursor-pointer shadow-md shadow-emerald-600/20 hover:scale-105 active:scale-95 flex items-center gap-1.5 text-xs font-black"
-                    title="Start HD Video Call"
-                  >
-                    <Video size={16} />
-                    <span className="hidden lg:inline">Video Call</span>
-                  </button>
+                  <DemoVideoCallButton key={partnerIdentifier} partner={selectedUser} localName={currentUser?.name || currentUser?.displayName || "You"} />
 
                   <button
                     type="button"
@@ -696,17 +689,7 @@ export function DirectChatSection({
 
             {/* Calling Quick Actions */}
             <div className="pt-4 space-y-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setShowContactDrawer(false);
-                  handleInitiateCall("video");
-                }}
-                className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 cursor-pointer"
-              >
-                <Video size={15} />
-                <span>Start Video Meeting</span>
-              </button>
+              <DemoVideoCallButton key={partnerIdentifier} partner={selectedUser} localName={currentUser?.name || currentUser?.displayName || "You"} />
 
               <button
                 type="button"

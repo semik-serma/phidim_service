@@ -71,13 +71,16 @@ test('payload contains only the five backend fields and normalizes coordinates',
 });
 
 test('POST uses exact endpoint and bearer authentication, then preserves server values', async () => {
+  const requests = [];
   const response = await postBooking(input, {baseUrl: 'http://localhost:8000/', token: 'access-token', fetchImpl: async (url, options) => {
+    requests.push(url);
     assert.equal(url, 'http://localhost:8000/bookings/');
     assert.equal(options.method, 'POST');
     assert.equal(options.headers.Authorization, 'Bearer access-token');
     assert.deepEqual(JSON.parse(options.body), buildBookingPayload(input));
     return Response.json(saved, {status: 201});
   }});
+  assert.deepEqual(requests, ['http://localhost:8000/bookings/']);
   const booking = normalizeCreatedBooking(response, {...input, technician: {id: 6, name: 'Ram Sita'}, customerEmail: 'SAM@example.test'});
   assert.equal(booking.id, '18');
   assert.equal(booking.backendId, 18);
@@ -97,6 +100,17 @@ test('missing token, validation errors, expired sessions, and invalid success ne
   await assert.rejects(postBooking(input, {token: 't', fetchImpl: async () => Response.json({detail: 'Expired'}, {status: 401})}), /session expired/);
   await assert.rejects(postBooking(input, {token: 't', fetchImpl: async () => Response.json({})}), /invalid booking/);
   await assert.rejects(postBooking(input, {token: 't', fetchImpl: async () => {throw new Error('Offline');}}), /Offline/);
+});
+
+test('booking submission surfaces verification errors from the booking API directly', async () => {
+  const requests = [];
+  await assert.rejects(postBooking(input, { token: 't', fetchImpl: async (url, options) => {
+    requests.push({ url, method: options.method });
+    return Response.json({ detail: 'Your account is not verified.' }, { status: 403 });
+  } }), /Your account is not verified/);
+  assert.equal(requests.length, 1);
+  assert.ok(requests[0].url.endsWith('/bookings/'));
+  assert.equal(requests[0].method, 'POST');
 });
 
 test('loads services for the selected area with cancellation and validates responses', async () => {

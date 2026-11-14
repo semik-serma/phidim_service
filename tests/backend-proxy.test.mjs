@@ -91,6 +91,11 @@ test("real services proxy pagination, backend images and authenticated booking s
   };
   assert.equal((await fetchNewestDjangoArticle()).image, "/api/django/media/a.png");
   globalThis.fetch = async (url, options) => {
+    if (url === "/api/django/userprofile/") {
+      assert.equal(options.headers.Authorization, "Bearer token");
+      assert.equal(options.method, "GET");
+      return Response.json({ id: 1, first_name: "Customer", last_name: "Test", email: "customer@example.com", is_verified: true });
+    }
     assert.equal(url, "/api/django/bookings/");
     assert.equal(options.headers.Authorization, "Bearer token");
     assert.equal(options.method, "POST");

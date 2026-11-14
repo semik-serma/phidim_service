@@ -472,7 +472,7 @@ export default function LoginPage() {
             </h2>
             <p className="text-xs text-[#6B7280] font-medium max-w-sm mx-auto">
               {role === 'USER'
-                ? '⚠️ Warning: Backend Development in Progress'
+                ? 'Sign in to book services and manage your bookings.'
                 : role === 'TECHNICIAN'
                   ? 'Sign in with your technician account to manage your bookings.'
                   : 'Authenticate with master admin credentials to manage Phidim Service operations & users.'}

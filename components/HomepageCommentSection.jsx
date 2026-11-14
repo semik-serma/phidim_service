@@ -121,7 +121,7 @@ export function HomepageCommentSection() {
       if (!controller.signal.aborted) setCommentsStatus("error");
     });
     return () => controller.abort();
-  }, [article?.id, commentsReloadKey]);
+  }, [article?.id, commentsReloadKey, isAuthenticated]);
 
   useEffect(() => {
     setCommentError("");
@@ -170,17 +170,13 @@ export function HomepageCommentSection() {
       try { sessionStorage.setItem("phidim_pending_comment_draft", trimmed); } catch {}
       return;
     }
-    if (!/^[1-9]\d*$/.test(String(user?.id ?? ""))) {
-      setCommentError("Please sign in with a valid user account to comment.");
-      return;
-    }
     const controller = new AbortController();
     commentRequest.current = controller;
     setIsSubmittingComment(true);
     try {
-      const saved = await postDjangoComment({ text: trimmed, articleId: article.id, userId: user.id, signal: controller.signal });
+      const saved = await postDjangoComment({ text: trimmed, articleId: article.id, signal: controller.signal });
       if (controller.signal.aborted) return;
-      // A scalar user ID in the response has no display fields; use this session's profile.
+      // Keep the signed-in profile for legacy scalar users; email responses already have a display name.
       const author = {
         ...saved.author,
         name: saved.author.name === "Community Member" ? user.displayName || user.name || saved.author.name : saved.author.name,
@@ -347,6 +343,7 @@ export function HomepageCommentSection() {
     (acc, c) => acc + 1 + (c.replies?.length || 0),
     0
   );
+  const hasArticleImage = Boolean(article?.image && !imageFailed);
 
   if (articleStatus !== "ready" || !article) {
     return (
@@ -372,28 +369,28 @@ export function HomepageCommentSection() {
       {/* OPEN FULL PAGE SECTION (NO BOXES, SEPARATED BY LINES ONLY) */}
       <div className="w-full space-y-3">
 
-        <article className="py-3 space-y-3 border-y border-gray-300 dark:border-slate-700">
-          <h2 className="text-xl sm:text-2xl font-extrabold text-gray-900 dark:text-white">{article?.title}</h2>
+        <article className={`border-y border-gray-300 py-4 dark:border-slate-700 ${hasArticleImage ? "grid grid-cols-1 items-start gap-x-6 gap-y-3 md:grid-cols-[minmax(240px,38%)_minmax(0,1fr)]" : "space-y-3"}`}>
+          <h2 className={`text-xl font-extrabold leading-tight text-gray-900 dark:text-white sm:text-2xl ${hasArticleImage ? "md:col-start-2 md:row-start-1" : ""}`}>{article?.title}</h2>
           {article?.created_at && !Number.isNaN(Date.parse(article.created_at)) && (
-            <time dateTime={article.created_at} className="block text-xs text-gray-500">
+            <time dateTime={article.created_at} className={`block text-xs text-gray-500 ${hasArticleImage ? "md:col-start-2 md:row-start-2" : ""}`}>
               {new Date(article.created_at).toLocaleDateString()}
             </time>
           )}
           {article?.image && !imageFailed && (
             <img src={article.image} alt={article.title} onError={() => setImageFailed(true)}
-              className="w-full max-h-96 object-contain rounded-xl" />
+              className="aspect-[16/10] h-full max-h-80 w-full rounded-xl object-cover md:col-start-1 md:row-span-5 md:row-start-1" />
           )}
-          <p className="text-sm leading-relaxed whitespace-pre-wrap break-words text-gray-800 dark:text-gray-100">
+          <p className={`whitespace-pre-wrap break-words text-sm leading-relaxed text-gray-800 dark:text-gray-100 ${hasArticleImage ? "md:col-start-2 md:row-start-3" : ""}`}>
             {isPostExpanded || article.content.length <= 160 ? article.content : article.content.slice(0, 160) + "…"}
           </p>
           {article.content.length > 160 && (
             <button type="button" aria-expanded={isPostExpanded} onClick={() => setIsPostExpanded(!isPostExpanded)}
-              className="text-sm font-bold text-blue-600 hover:underline cursor-pointer">
+              className={`cursor-pointer text-sm font-bold text-blue-600 hover:underline ${hasArticleImage ? "md:col-start-2" : ""}`}>
               {isPostExpanded ? "Show less" : "Read more"}
             </button>
           )}
           <button type="button" onClick={() => handleShare(article)}
-            className="flex items-center gap-1 text-xs font-semibold text-emerald-600 cursor-pointer" title="Share article">
+            className={`flex cursor-pointer items-center gap-1 text-xs font-semibold text-emerald-600 ${hasArticleImage ? "md:col-start-2" : ""}`} title="Share article">
             <Share2 className="w-4 h-4" /> Share
           </button>
         </article>

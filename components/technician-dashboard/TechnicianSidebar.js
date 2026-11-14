@@ -1,14 +1,15 @@
 "use client";
 
 import { motion } from "motion/react";
-import { Briefcase, LogOut, ShieldCheck, ChevronLeft, ChevronRight } from "lucide-react";
+import { Briefcase, User, LogOut, ShieldCheck, ChevronLeft, ChevronRight } from "lucide-react";
 
 export const TECHNICIAN_NAV_ITEMS = [
   { id: "my-jobs", name: "My Bookings", icon: Briefcase },
+  { id: "profile", name: "Profile", icon: User },
   { id: "logout", name: "Logout", icon: LogOut, isDanger: true },
 ];
 
-export function TechnicianSidebar({ activeTab, collapsed, setCollapsed, mobileOpen, setMobileOpen, onLogout }) {
+export function TechnicianSidebar({ activeTab, onNavigate, collapsed, setCollapsed, mobileOpen, setMobileOpen, onLogout }) {
   return (
     <>
       {/* Mobile Backdrop */}
@@ -76,6 +77,8 @@ export function TechnicianSidebar({ activeTab, collapsed, setCollapsed, mobileOp
                 onClick={() => {
                   if (item.id === "logout" && onLogout) {
                     onLogout();
+                  } else {
+                    onNavigate?.(item.id);
                   }
                   if (mobileOpen) setMobileOpen(false);
                 }}
@@ -87,6 +90,8 @@ export function TechnicianSidebar({ activeTab, collapsed, setCollapsed, mobileOp
                     : "hover:bg-white/5 hover:text-white text-slate-300"
                 }`}
                 title={collapsed ? item.name : undefined}
+                aria-label={item.name}
+                aria-current={isActive ? "page" : undefined}
               >
                 {isActive && (
                   <motion.span

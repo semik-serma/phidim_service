@@ -51,13 +51,15 @@ function harness({ cookie = "phidim_access_token=test-token", env = {}, location
       };
       if (name === "@/context/AuthContext") return { useAuth: () => ({ user: { id: 8, role: "USER", name: "Customer" } }) };
       if (name === "@/lib/chatStore") return { playMessageChime() {} };
+      if (name === "@/lib/djangoClient") return { djangoBrowserUrl: value => value };
+      if (name === "@/components/calls/DemoVideoCall") return { DemoVideoCallButton: () => React.createElement("button", { type: "button" }, "Video Call") };
       if (name === "lucide-react") return new Proxy({}, { get: () => () => null });
       throw new Error(name);
     },
   });
   function find(node, type) {
     if (!React.isValidElement(node)) return null;
-    if (node.type === type) return node;
+    if (node.type === type && !(type === "input" && node.props.type === "file")) return node;
     for (const child of React.Children.toArray(node.props.children)) {
       const result = find(child, type);
       if (result) return result;
@@ -101,6 +103,7 @@ test("missing credentials show a sign-in error without opening an anonymous sock
   const app = harness({ cookie: "" });
   assert.equal(app.sockets.length, 0);
   assert.match(app.render(), /Please sign in again/);
+  assert.match(app.render(), /Video Call/);
 });
 
 test("secure WebSocket hosts remain secure and stale query parameters are removed", () => {

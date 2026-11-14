@@ -5,7 +5,8 @@ import { io } from "socket.io-client";
 let socket = null;
 
 export function getSocket() {
-  if (typeof window === "undefined") return null;
+  // Connect only after the legacy Socket.IO service has been configured.
+  if (typeof window === "undefined" || process.env.NEXT_PUBLIC_ENABLE_SOCKET_IO !== "true") return null;
 
   if (!socket) {
     socket = io({

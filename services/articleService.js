@@ -1,6 +1,35 @@
 import { djangoFetch, djangoBrowserUrl } from "../lib/djangoClient.js";
 const DJANGO_API_BASE_URL = (process.env.NEXT_PUBLIC_DJANGO_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
 
+function readAccessToken() {
+  if (typeof document === "undefined") return "";
+  const cookie = document.cookie.split(";").map(part => part.trim()).find(part => part.startsWith("phidim_access_token="));
+  return cookie ? decodeURIComponent(cookie.slice("phidim_access_token=".length)) : "";
+}
+
+export async function createDjangoArticle({ title, content, image, token = readAccessToken(), signal, fetchImpl = djangoFetch, baseUrl = DJANGO_API_BASE_URL }) {
+  if (!title?.trim()) throw new Error("Please enter a title.");
+  if (!content?.trim()) throw new Error("Please enter article content.");
+  if (!(image instanceof Blob) || !image.size || !image.type.startsWith("image/")) throw new Error("Please select an image file.");
+  if (!token) throw new Error("Please sign in again to create an article.");
+
+  const body = new FormData();
+  body.append("title", title.trim());
+  body.append("content", content.trim());
+  body.append("image", image);
+  const response = await fetchImpl(baseUrl.replace(/\/+$/, "") + "/articles/", {
+    method: "POST",
+    headers: { Accept: "application/json", Authorization: "Bearer " + token },
+    body,
+    signal: signal || AbortSignal.timeout(30000),
+  });
+  if (!response.ok) {
+    const data = await response.json().catch(() => null);
+    const detail = data && Object.entries(data).map(([key, value]) => `${key}: ${Array.isArray(value) ? value.join(" ") : String(value)}`).join("; ");
+    throw new Error(response.status === 401 ? "Your session expired. Please sign in again." : response.status === 403 ? "You do not have permission to create articles." : detail || `Unable to create article (${response.status}). Please try again.`);
+  }
+}
+
 export function selectNewestArticle(articles) {
   return articles.reduce((latest, article) => {
     if (!latest) return article;

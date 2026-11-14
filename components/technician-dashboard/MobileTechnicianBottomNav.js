@@ -1,10 +1,11 @@
 "use client";
 
-import { Briefcase, LogOut } from "lucide-react";
+import { Briefcase, User, LogOut } from "lucide-react";
 
-export function MobileTechnicianBottomNav({ activeTab, onLogout }) {
+export function MobileTechnicianBottomNav({ activeTab, onNavigate, onLogout }) {
   const items = [
     { id: "my-jobs", name: "My Bookings", icon: Briefcase },
+    { id: "profile", name: "Profile", icon: User },
     { id: "logout", name: "Logout", icon: LogOut },
   ];
 
@@ -18,7 +19,8 @@ export function MobileTechnicianBottomNav({ activeTab, onLogout }) {
           return (
             <button
               key={item.id}
-              onClick={() => { if (item.id === "logout") onLogout(); }}
+              onClick={() => { if (item.id === "logout") onLogout(); else onNavigate?.(item.id); }}
+              aria-current={isActive ? "page" : undefined}
               className={`relative flex flex-col items-center gap-1 py-1 px-3 rounded-2xl transition-all ${
                 item.id === "logout"
                   ? "text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"

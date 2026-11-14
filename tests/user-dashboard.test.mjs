@@ -17,7 +17,7 @@ const compiled = await transform(source, {
 
 const tick = () => new Promise(resolve => setImmediate(resolve));
 
-function dashboardHarness(fetchBookings = async () => []) {
+function dashboardHarness(fetchBookings = async () => [], initialTab) {
   const states = [];
   let hookIndex = 0;
   let effect;
@@ -41,13 +41,14 @@ function dashboardHarness(fetchBookings = async () => []) {
       if (name === "@/context/AuthContext") return { useAuth: () => auth };
       if (name === "@/services/bookingService") return { fetchBookings };
       if (name === "./TechnicianSearchPage") return { __esModule: true, default: () => React.createElement("section", null, "Booking flow") };
+      if (name === "./UserProfileTab") return { __esModule: true, default: () => React.createElement("section", null, "Current profile") };
       if (name === "./BookingLiveLocationButton") return { __esModule: true, default: ({ bookingId }) => React.createElement("button", { "data-booking-id": bookingId }, "Show live location") };
-      if (name === "lucide-react") return Object.fromEntries(["LogOut", "BriefcaseBusiness", "ChevronLeft", "ChevronRight", "Menu", "ShieldCheck", "X", "MessageSquare"].map(name => [name, () => null]));
+      if (name === "lucide-react") return Object.fromEntries(["LogOut", "BriefcaseBusiness", "ChevronLeft", "ChevronRight", "Menu", "ShieldCheck", "X", "MessageSquare", "UserRound"].map(name => [name, () => null]));
       if (name.endsWith(".module.css")) return {};
       throw new Error(`Unexpected dashboard dependency: ${name}`);
     },
   });
-  const tree = () => { hookIndex = 0; return module.exports.default(); };
+  const tree = () => { hookIndex = 0; return module.exports.default(initialTab ? { initialTab } : undefined); };
   return {
     auth,
     navigations,
@@ -191,6 +192,19 @@ test("Create Booking navigation opens the flow and refreshes bookings after crea
   const flow = findElement(dashboard.tree(), e => e.props.embedded);
   flow.props.onCreated(); flow.props.onViewBookings();
   assert.match(dashboard.html(), /Loading bookings/);
+});
+
+test("Profile navigation opens the current profile tab", async () => {
+  const dashboard = dashboardHarness(); dashboard.mount(); await tick();
+  findElement(dashboard.tree(), element => element.props.title === "Profile").props.onClick();
+  assert.match(dashboard.html(), /Current profile/);
+  assert.doesNotMatch(dashboard.html(), /No bookings yet/);
+});
+
+test("profile route can open the Profile tab initially", () => {
+  const dashboard = dashboardHarness(async () => assert.fail("Bookings should not load before mounting"), "profile");
+  assert.match(dashboard.html(), /Current profile/);
+  assert.doesNotMatch(dashboard.html(), /id="my-bookings"/);
 });
 
 test("booking chat navigates to its dedicated conversation page", async () => {
