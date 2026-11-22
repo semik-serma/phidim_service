@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -55,6 +55,45 @@ export const Navbar = ({
   const [isCategoryOpen, setIsCategoryOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [hasLiked, setHasLiked] = useState(false);
+  const menuButtonRef = useRef(null);
+  const drawerRef = useRef(null);
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const desktopQuery = window.matchMedia("(min-width: 1280px)");
+    const closeOnDesktop = () => {
+      if (desktopQuery.matches) setIsMobileMenuOpen(false);
+    };
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setIsMobileMenuOpen(false);
+      if (event.key !== "Tab") return;
+      const controls = drawerRef.current?.querySelectorAll('a[href], button, input, select, [tabindex="0"]');
+      if (!controls?.length) return;
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    drawerRef.current?.querySelector("button")?.focus();
+    closeOnDesktop();
+    desktopQuery.addEventListener("change", closeOnDesktop);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      desktopQuery.removeEventListener("change", closeOnDesktop);
+      document.removeEventListener("keydown", handleKeyDown);
+      if (!desktopQuery.matches) menuButtonRef.current?.focus();
+    };
+  }, [isMobileMenuOpen]);
 
   const handleLikeClick = () => {
     if (!isAuthenticated) {
@@ -96,20 +135,24 @@ export const Navbar = ({
   const navItems = ["HOME", "ALL SERVICES", "LAN NETWORKING", "CALCULATOR", "ABOUT", "CONTACT US"];
 
   return (
-    <nav className="font-navbar bg-white border-b border-gray-200 relative z-30 shadow-xs px-6 sm:px-16 md:px-28 lg:px-44 xl:px-56" data-navbar="true">
-      <div className="max-w-[1700px] mx-auto flex items-center justify-between py-2.5 md:py-1.5">
+    <nav aria-label="Main navigation" className="font-navbar bg-white border-b border-gray-200 relative z-30 shadow-xs px-3 sm:px-4 md:px-6" data-navbar="true">
+      <div className="max-w-[1700px] mx-auto flex min-w-0 items-center justify-between gap-3 py-2">
         
         {/* Left Side: Mobile Hamburger & Browse Categories */}
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-2 xl:hidden">
           {/* Mobile Hamburger Menu Toggle Button */}
           <button
+            ref={menuButtonRef}
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="md:hidden p-2 text-gray-800 hover:text-green-600 bg-gray-100 hover:bg-gray-200 rounded-lg flex items-center justify-center transition-colors cursor-pointer"
+            className="min-h-11 min-w-11 p-2 text-gray-800 hover:text-green-600 bg-gray-100 hover:bg-gray-200 rounded-lg flex items-center justify-center transition-colors cursor-pointer"
             aria-label="Toggle Navigation Menu"
+            aria-expanded={isMobileMenuOpen}
+            aria-controls="mobile-navigation"
             title="Open Mobile Navigation Menu"
           >
             {isMobileMenuOpen ? <X className="w-5 h-5 text-gray-900" /> : <Menu className="w-5 h-5 text-gray-900" />}
           </button>
+          <span className="text-xs font-bold text-gray-700">Menu</span>
 
           {/* Browse Categories Dropdown Button */}
           <div className="relative">
@@ -142,7 +185,7 @@ export const Navbar = ({
         </div>
 
         {/* Center Nav Links - Desktop */}
-        <div className="hidden lg:flex items-center gap-5 text-xs font-semibold tracking-wide ml-4 xl:ml-6">
+        <div className="hidden xl:flex min-w-0 items-center gap-1 2xl:gap-2 text-xs font-semibold tracking-wide">
           {navItems.map((item) => {
             const isActive = activeTab === item;
             return (
@@ -154,7 +197,8 @@ export const Navbar = ({
                     onSelectCategory("ALL");
                   }
                 }}
-                className={`py-2.5 px-3.5 rounded-md transition-all relative cursor-pointer uppercase whitespace-nowrap font-bold ${
+                aria-current={isActive ? "page" : undefined}
+                className={`min-h-11 py-2.5 px-2.5 rounded-md transition-all relative cursor-pointer uppercase whitespace-nowrap font-bold ${
                   isActive
                     ? 'text-green-700 font-extrabold bg-green-50/80 after:content-[""] after:absolute after:bottom-0 after:left-3 after:right-3 after:h-0.5 after:bg-green-600'
                     : "text-gray-600 hover:text-green-600 hover:bg-gray-50"
@@ -167,11 +211,11 @@ export const Navbar = ({
         </div>
 
         {/* Right Side: Emergency Hotline, Like Button & Auth */}
-        <div className="flex items-center gap-2.5 sm:gap-3.5 text-xs">
+        <div className="flex shrink-0 items-center gap-2 text-xs">
           {/* 24/7 Emergency Hotline */}
           <a
             href="tel:+9779862772457"
-            className="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs transition-colors"
+            className="hidden 2xl:flex items-center gap-1.5 px-3 py-2 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs transition-colors whitespace-nowrap"
             title="Call Phidim Service Emergency Hotline"
           >
             <PhoneCall size={13} className="text-emerald-600 animate-pulse" />
@@ -181,7 +225,7 @@ export const Navbar = ({
           {/* Navbar Like Button */}
           <button
             onClick={handleLikeClick}
-            className={`hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-black transition-all cursor-pointer border ${
+            className={`hidden sm:flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-black transition-all cursor-pointer border ${
               hasLiked
                 ? "bg-red-500 text-white border-red-600 scale-105 shadow-xs"
                 : "bg-red-50 hover:bg-red-100 text-red-600 border-red-200"
@@ -197,28 +241,28 @@ export const Navbar = ({
             <div className="flex items-center gap-2">
               <Link
                 href={user.dashboardPath || "/user/dashboard"}
-                className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-3 py-1.5 rounded-lg text-xs shadow-2xs transition-colors tracking-tight"
+                className="flex min-h-11 items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-3 py-1.5 rounded-lg text-xs shadow-2xs transition-colors tracking-tight"
                 title="Go to Dashboard"
               >
                 <LayoutDashboard className="w-3.5 h-3.5" />
-                <span className="hidden md:inline">Dashboard ({user.role})</span>
-                <span className="md:hidden">Dashboard</span>
+                <span>Dashboard</span>
               </Link>
 
               <button
                 onClick={logout}
-                className="flex items-center gap-1 px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg text-xs font-bold transition-colors cursor-pointer border border-rose-200"
+                className="flex min-h-11 min-w-11 items-center justify-center gap-1 px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg text-xs font-bold transition-colors cursor-pointer border border-rose-200"
                 title="Logout"
+                aria-label="Logout"
               >
                 <LogOut className="w-3.5 h-3.5 text-rose-600" />
-                <span className="hidden md:inline">Logout</span>
+                <span className="hidden sm:inline">Logout</span>
               </button>
             </div>
           ) : (
             <div className="hidden sm:flex items-center gap-2">
               <Link
                 href="/login"
-                className="flex items-center gap-1 text-xs font-bold text-gray-700 hover:text-green-600 bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-lg transition-colors cursor-pointer"
+                className="flex min-h-11 items-center gap-1 text-xs font-bold text-gray-700 hover:text-green-600 bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-lg transition-colors cursor-pointer"
               >
                 <User className="w-3.5 h-3.5 text-gray-500" />
                 <span className="tracking-tight">LOGIN</span>
@@ -226,7 +270,7 @@ export const Navbar = ({
 
               <Link
                 href="/login?role=TECHNICIAN"
-                className="hidden sm:flex items-center gap-1 bg-slate-900 hover:bg-slate-800 text-emerald-400 font-extrabold px-3 py-1.5 rounded-lg text-xs shadow-2xs transition-colors tracking-tight border border-slate-800"
+                className="hidden sm:flex min-h-11 items-center gap-1 bg-slate-900 hover:bg-slate-800 text-emerald-400 font-extrabold px-3 py-1.5 rounded-lg text-xs shadow-2xs transition-colors tracking-tight border border-slate-800"
                 title="Open Technician Portal Login"
               >
                 <Wrench className="w-3.5 h-3.5 text-emerald-400" />
@@ -240,7 +284,7 @@ export const Navbar = ({
 
       {/* Mobile Navigation Drawer Overlay */}
       {isMobileMenuOpen && (
-        <div className="fixed inset-0 z-50 flex md:hidden">
+        <div className="fixed inset-0 z-50 flex xl:hidden">
           {/* Backdrop */}
           <div
             className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200"
@@ -248,7 +292,7 @@ export const Navbar = ({
           />
 
           {/* Mobile Side Drawer Content */}
-          <div className="relative w-80 max-w-[85vw] bg-white h-full shadow-2xl flex flex-col z-50 animate-in slide-in-from-left duration-250 overflow-y-auto">
+          <div ref={drawerRef} id="mobile-navigation" role="dialog" aria-modal="true" aria-label="Navigation menu" className="relative w-80 max-w-[90vw] bg-white h-dvh shadow-2xl flex flex-col z-50 animate-in slide-in-from-left duration-250 overflow-y-auto overscroll-contain">
             
             {/* Drawer Header */}
             <div className="p-4 border-b border-gray-800 flex items-center justify-between bg-slate-950 text-white">
@@ -265,6 +309,7 @@ export const Navbar = ({
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="p-1.5 rounded-full hover:bg-slate-800 text-gray-400 hover:text-white transition-colors cursor-pointer"
                 title="Close Menu"
+                aria-label="Close navigation menu"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -284,7 +329,8 @@ export const Navbar = ({
                       setIsMobileMenuOpen(false);
                     }
                   }}
-                  className="flex-1 px-3 py-2 text-xs text-gray-800 focus:outline-hidden font-medium"
+                  aria-label="Search services"
+                  className="min-w-0 flex-1 px-3 py-2.5 text-sm text-gray-800 focus:outline-hidden font-medium"
                 />
                 <button
                   onClick={() => {
@@ -384,7 +430,8 @@ export const Navbar = ({
                         }
                         setIsMobileMenuOpen(false);
                       }}
-                      className={`w-full text-left px-3 py-2.5 rounded-lg text-xs font-bold transition-all flex items-center justify-between cursor-pointer ${
+                      aria-current={isActive ? "page" : undefined}
+                      className={`w-full min-h-11 text-left px-3 py-2.5 rounded-lg text-xs font-bold transition-all flex items-center justify-between cursor-pointer ${
                         isActive
                           ? "bg-green-600 text-white shadow-xs"
                           : "text-gray-700 hover:bg-gray-100 hover:text-green-600"
@@ -404,7 +451,7 @@ export const Navbar = ({
                 <RopePullingDevBadge />
               </div>
 
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 {!isAuthenticated ? (
                   <div className="flex items-center gap-3">
                     <a

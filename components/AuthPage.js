@@ -11,7 +11,8 @@ import {
   Home,
   ChevronRight,
   Sparkles,
-  ArrowRight
+  ArrowRight,
+  Rocket
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { triggerBackendWarning, BACKEND_READY } from "@/lib/backendWarning";
@@ -402,7 +403,7 @@ export const AuthPage = ({ onNavigateHome, initialRole = "USER" }) => {
                       href="/technician-dashboard"
                       className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs px-4 py-2 rounded-xl shadow-lg transition-transform hover:scale-105"
                     >
-                      🚀 Open Full Technician Dashboard UI
+                      <Rocket aria-hidden="true" className="inline-block w-[1em] h-[1em] align-[-0.125em]" /> Open Full Technician Dashboard UI
                     </a>
                     <span className="bg-green-500 text-slate-950 text-xs font-black px-3 py-1 rounded-full uppercase tracking-wider">
                       ONLINE ON DUTY

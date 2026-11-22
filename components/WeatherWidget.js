@@ -19,7 +19,8 @@ import {
   Thermometer,
   X,
   ChevronDown,
-  Sparkles
+  Sparkles,
+  CalendarDays
 } from "lucide-react";
 import { fetchWeather, PHIDIM_COORDS } from "../services/weatherService";
 
@@ -298,7 +299,7 @@ export const WeatherWidget = () => {
                 <div className="flex-1">
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-black uppercase tracking-wider text-slate-700">
-                      🌧️ Rain Prediction For Today
+                      <CloudRain aria-hidden="true" className="inline-block w-[1em] h-[1em] align-[-0.125em]" /> Rain Prediction For Today
                     </span>
                     <span
                       className={`text-xs font-black px-2 py-0.5 rounded-full ${
@@ -311,11 +312,14 @@ export const WeatherWidget = () => {
                     </span>
                   </div>
                   <h3 className="text-base sm:text-lg font-black mt-0.5 leading-snug">
+                    {weather.isRainingNow || willRain
+                      ? <CloudRain aria-hidden="true" className="inline-block w-[1em] h-[1em] align-[-0.125em]" />
+                      : <Sun aria-hidden="true" className="inline-block w-[1em] h-[1em] align-[-0.125em]" />}{" "}
                     {weather.isRainingNow
-                      ? "🌧️ Yes, it is currently raining right now!"
+                      ? "Yes, it is currently raining right now!"
                       : willRain
-                      ? `🌧️ Yes, rain is expected today (${weather.today.condition.label})`
-                      : "☀️ No significant rain is expected today (Mostly Dry)"}
+                      ? `Yes, rain is expected today (${weather.today.condition.label})`
+                      : "No significant rain is expected today (Mostly Dry)"}
                   </h3>
                   <p className="text-xs text-slate-600 mt-1 font-medium leading-relaxed">
                     {willRain
@@ -330,7 +334,7 @@ export const WeatherWidget = () => {
                 <div className="flex items-center justify-between mb-3 border-b border-slate-100 pb-2">
                   <div className="flex items-center gap-1.5 text-xs font-black text-slate-700 uppercase tracking-wider">
                     <Thermometer className="w-4 h-4 text-red-500" />
-                    <span>🌡️ Temperature & Heat Index</span>
+                    <span><Thermometer aria-hidden="true" className="inline-block w-[1em] h-[1em] align-[-0.125em]" /> Temperature & Heat Index</span>
                   </div>
                   <span className="text-xs font-bold text-slate-500">
                     Updated {weather.updatedAt}
@@ -403,7 +407,7 @@ export const WeatherWidget = () => {
               {weather.forecast && weather.forecast.length > 0 && (
                 <div className="bg-white p-3 sm:p-4 rounded-xl border border-slate-200">
                   <h4 className="text-xs font-black text-slate-800 uppercase tracking-wider mb-2.5 flex items-center justify-between">
-                    <span>📅 5-Day Weather Forecast</span>
+                    <span><CalendarDays aria-hidden="true" className="inline-block w-[1em] h-[1em] align-[-0.125em]" /> 5-Day Weather Forecast</span>
                     <span className="text-[10px] font-bold text-slate-500">Phidim & Surrounding Hills</span>
                   </h4>
 
@@ -440,7 +444,7 @@ export const WeatherWidget = () => {
                           }`}
                           title={`Rain Chance: ${day.rainProb}%`}
                         >
-                          💧 {day.rainProb}%
+                          <Droplets aria-hidden="true" className="inline-block w-[1em] h-[1em] align-[-0.125em]" /> {day.rainProb}%
                         </div>
                       </div>
                     ))}

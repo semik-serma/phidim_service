@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { MessageCircle, X, Send, Bot, ExternalLink } from "lucide-react";
+import { MessageCircle, X, Send, Bot, ExternalLink, Smartphone, Zap, Camera } from "lucide-react";
 export const WhatsAppWidget = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([
@@ -59,7 +59,7 @@ export const WhatsAppWidget = () => {
     /* Quick Direct WhatsApp Button Banner */
   }
           <div className="p-2.5 bg-teal-50 border-b border-teal-100 flex items-center justify-between gap-2 text-xs">
-            <span className="text-teal-900 font-bold">📲 Direct WhatsApp:</span>
+            <span className="text-teal-900 font-bold"><Smartphone aria-hidden="true" className="inline-block w-[1em] h-[1em] align-[-0.125em]" /> Direct WhatsApp:</span>
             <button
     onClick={() => openWhatsApp()}
     className="bg-green-600 hover:bg-green-700 text-white font-extrabold px-3 py-1 rounded-lg text-[11px] flex items-center gap-1 cursor-pointer transition-colors"
@@ -97,13 +97,13 @@ export const WhatsAppWidget = () => {
     onClick={() => openWhatsApp("Hello Phidim Service! I need Electrical Repair / Wiring.")}
     className="p-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 rounded-lg font-bold text-left transition-colors cursor-pointer border border-amber-200 truncate"
   >
-                ⚡ Electrical Service
+                <Zap aria-hidden="true" className="inline-block w-[1em] h-[1em] align-[-0.125em]" /> Electrical Service
               </button>
               <button
     onClick={() => openWhatsApp("Hello Phidim Service! I need CCTV Camera installation.")}
     className="p-1.5 bg-blue-50 hover:bg-blue-100 text-blue-900 rounded-lg font-bold text-left transition-colors cursor-pointer border border-blue-200 truncate"
   >
-                📹 CCTV Camera
+                <Camera aria-hidden="true" className="inline-block w-[1em] h-[1em] align-[-0.125em]" /> CCTV Camera
               </button>
             </div>
 

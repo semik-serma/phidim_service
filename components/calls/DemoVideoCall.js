@@ -4,22 +4,24 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Video, VideoOff, Mic, MicOff, PhoneOff, Maximize2, Minimize2, Volume2, VolumeX, Captions, Signal, ArrowUpRight, X, Check, Headphones } from "lucide-react";
 import styles from "./DemoVideoCall.module.css";
+import BookingVideoCall from "./BookingVideoCall";
 
 export function DemoVideoCallButton({ partner, localName = "You", bookingId }) {
   const [open, setOpen] = useState(false);
   const trigger = useRef(null);
-  if (bookingId != null) {
-    const baseUrl = process.env.NEXT_PUBLIC_VIDEO_CALL_URL?.trim().replace(/\/+$/, "");
-    const callUrl = baseUrl ? `${baseUrl}/room/booking_${encodeURIComponent(bookingId)}/` : "";
-    return <button type="button" className={styles.launch} disabled={!callUrl} onClick={() => window.location.assign(callUrl)} aria-label="Video Call" title={callUrl ? "Join booking video call" : "Video calls are not configured"}>
-      <Video size={17} aria-hidden="true" /><span>Video Call</span>
-    </button>;
-  }
+  const bookingCall = bookingId != null;
+  const callHost = process.env.NEXT_PUBLIC_VIDEO_CALL_URL?.trim()
+    || process.env.NEXT_PUBLIC_DJANGO_WS_URL?.trim()
+    || process.env.NEXT_PUBLIC_DJANGO_API_URL?.trim()
+    || "http://localhost:8000";
+  const close = () => { setOpen(false); trigger.current?.focus(); };
   return <>
-    <button ref={trigger} type="button" className={styles.launch} onClick={() => setOpen(true)} aria-label="Video Call" title="Start a demo video call">
+    <button ref={trigger} type="button" className={styles.launch} disabled={bookingCall && !callHost} onClick={() => setOpen(true)} aria-label="Video Call" title={bookingCall ? (callHost ? "Join booking video call" : "Video calls are not configured") : "Start a demo video call"}>
       <Video size={17} aria-hidden="true" /><span>Video Call</span>
     </button>
-    {open && createPortal(<DemoVideoCall partner={partner} localName={localName} bookingId={bookingId} onClose={() => { setOpen(false); trigger.current?.focus(); }} />, document.body)}
+    {open && createPortal(bookingCall
+      ? <BookingVideoCall key={bookingId} partner={partner} localName={localName} bookingId={bookingId} callHost={callHost} onClose={close} />
+      : <DemoVideoCall partner={partner} localName={localName} onClose={close} />, document.body)}
   </>;
 }
 
