@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Mic, MicOff, Video, VideoOff, PhoneOff, X } from "lucide-react";
 import styles from "./DemoVideoCall.module.css";
+import { buildCallSocketUrl, getCallToken } from "@/lib/bookingCallSocket";
 
 // Use the same relay configuration as the standalone call room.
 const rtcConfig = {
@@ -144,12 +145,7 @@ export default function BookingVideoCall({ partner, localName, bookingId, callHo
 
     async function start() {
       try {
-        const url = new URL(callHost);
-        if (!["http:", "https:", "ws:", "wss:"].includes(url.protocol)) throw new Error("Invalid video-call server address.");
-        url.protocol = ["https:", "wss:"].includes(url.protocol) ? "wss:" : "ws:";
-        url.pathname = `/ws/call/booking_${encodeURIComponent(bookingId)}/`;
-        url.search = "";
-        url.hash = "";
+        const url = new URL(buildCallSocketUrl(callHost, `/ws/call/booking_${encodeURIComponent(bookingId)}/`, getCallToken(), window.location.protocol));
         serverAddress = url.host;
         if (window.location.protocol === "https:" && url.protocol !== "wss:") {
           throw new Error("Configure NEXT_PUBLIC_VIDEO_CALL_URL with an HTTPS or WSS address when using the frontend over HTTPS.");
@@ -175,7 +171,7 @@ export default function BookingVideoCall({ partner, localName, bookingId, callHo
           stopMedia();
           setReady(false);
           setCanRetry(true);
-          updateStatus(event.code === 4001 ? "Room is full (1-1 calls only)." : `Call server connection closed at ${serverAddress} (code ${event.code}). Check that Django or its tunnel is running, then retry.`);
+          updateStatus(event.code === 4001 ? "Room is full (1-1 calls only)." : event.code === 4003 ? "Call access denied. The invitation may have expired or your session is no longer valid." : `Call server connection closed at ${serverAddress} (code ${event.code}). Check that Django or its tunnel is running, then retry.`);
         };
       } catch (error) {
         if (disposed) return;

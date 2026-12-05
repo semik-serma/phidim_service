@@ -4,6 +4,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback } fr
 import { useAuth } from "@/context/AuthContext";
 import { IncomingCallBanner } from "./IncomingCallBanner";
 import { VideoVoiceCallModal } from "./VideoVoiceCallModal";
+import { BookingCallProvider } from "./BookingCallProvider";
 import {
   initiateCall,
   acceptCall,
@@ -201,7 +202,7 @@ export function CallProvider({ children }) {
         isCallActive: isCallModalOpen || !!incomingCall,
       }}
     >
-      {children}
+      <BookingCallProvider>{children}</BookingCallProvider>
 
       {/* Global Incoming Call Ringing Banner */}
       <IncomingCallBanner
