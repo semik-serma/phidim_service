@@ -71,28 +71,28 @@ export function EarningsAndWallet({ onWithdraw, showToast }) {
       </div>
 
       {/* Metric Breakdown Cards (4 Cards) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-2 sm:gap-4">
         <div className="p-4 rounded-2xl bg-slate-50/80 dark:bg-[#040e0b] border border-slate-200/80 dark:border-emerald-900/30 space-y-1">
           <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Today's Earnings</span>
-          <p className="text-xl font-black text-slate-900 dark:text-white font-mono">Rs. 4,850</p>
+          <p className="text-sm sm:text-xl font-black text-slate-900 dark:text-white font-mono wrap-anywhere">Rs. 4,850</p>
           <p className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">+18.4% vs avg</p>
         </div>
 
         <div className="p-4 rounded-2xl bg-slate-50/80 dark:bg-[#040e0b] border border-slate-200/80 dark:border-emerald-900/30 space-y-1">
           <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Weekly Revenue</span>
-          <p className="text-xl font-black text-slate-900 dark:text-white font-mono">Rs. 33,850</p>
+          <p className="text-sm sm:text-xl font-black text-slate-900 dark:text-white font-mono wrap-anywhere">Rs. 33,850</p>
           <p className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">44 Total Jobs</p>
         </div>
 
         <div className="p-4 rounded-2xl bg-slate-50/80 dark:bg-[#040e0b] border border-slate-200/80 dark:border-emerald-900/30 space-y-1">
           <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Monthly Income</span>
-          <p className="text-xl font-black text-emerald-600 dark:text-emerald-400 font-mono">Rs. 138,400</p>
+          <p className="text-sm sm:text-xl font-black text-emerald-600 dark:text-emerald-400 font-mono wrap-anywhere">Rs. 138,400</p>
           <p className="text-[10px] font-bold text-blue-600 dark:text-blue-400">Top 2% Techs</p>
         </div>
 
         <div className="p-4 rounded-2xl bg-emerald-600 text-white shadow-xl shadow-emerald-600/20 space-y-1">
           <span className="text-[11px] font-bold text-emerald-100 uppercase tracking-wider">Withdrawable Balance</span>
-          <p className="text-xl font-black font-mono">Rs. 18,450</p>
+          <p className="text-sm sm:text-xl font-black font-mono wrap-anywhere">Rs. 18,450</p>
           <p className="text-[10px] font-bold text-emerald-200">Instant Cashout Ready</p>
         </div>
       </div>
@@ -101,7 +101,7 @@ export function EarningsAndWallet({ onWithdraw, showToast }) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* LEFT: Income Growth Chart (7 cols) */}
         <div className="lg:col-span-7 p-5 rounded-3xl bg-slate-50/60 dark:bg-[#040e0b] border border-slate-200 dark:border-emerald-900/30 space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h4 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-1.5">
                 <TrendingUp size={16} className="text-emerald-500" /> Weekly Income Growth & Job Volume
@@ -151,7 +151,7 @@ export function EarningsAndWallet({ onWithdraw, showToast }) {
 
         {/* RIGHT: Wallet & Withdrawal Request Panel (5 cols) */}
         <div className="lg:col-span-5 p-5 rounded-3xl bg-slate-50/60 dark:bg-[#040e0b] border border-slate-200 dark:border-emerald-900/30 space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h4 className="text-sm font-black text-slate-900 dark:text-white">
               Instant Payout Account
             </h4>
@@ -174,14 +174,14 @@ export function EarningsAndWallet({ onWithdraw, showToast }) {
                 <button
                   key={method.id}
                   onClick={() => setSelectedPayoutMethod(method.id)}
-                  className={`p-2.5 rounded-2xl border text-center transition-all ${
+                  className={`px-0.5 py-2.5 sm:px-2.5 rounded-2xl border text-center transition-all ${
                     isSelected
                       ? "bg-white dark:bg-[#061812] border-emerald-500 font-black shadow-md"
                       : "bg-transparent border-slate-200 dark:border-emerald-900/30 text-slate-500 hover:border-slate-300"
                   }`}
                 >
                   <Icon size={18} className={`mx-auto mb-1 ${method.color}`} />
-                  <span className="text-[11px] block">{method.id}</span>
+                  <span className="text-[11px] block wrap-anywhere">{method.id}</span>
                 </button>
               );
             })}

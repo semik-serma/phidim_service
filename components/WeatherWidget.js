@@ -214,10 +214,10 @@ export const WeatherWidget = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-200">
           <div
             ref={modalRef}
-            className="w-full max-w-lg bg-gradient-to-b from-white via-slate-50 to-slate-100 rounded-2xl shadow-2xl border border-slate-200 overflow-hidden text-slate-900 animate-in zoom-in-95 duration-200"
+            className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-lg flex-col bg-gradient-to-b from-white via-slate-50 to-slate-100 rounded-2xl shadow-2xl border border-slate-200 overflow-hidden text-slate-900 animate-in zoom-in-95 duration-200"
           >
             {/* Modal Header */}
-            <div className="bg-gradient-to-r from-emerald-600 via-green-600 to-teal-600 text-white p-4 sm:p-5 relative">
+            <div className="bg-gradient-to-r from-emerald-600 via-green-600 to-teal-600 text-white p-4 sm:p-5 relative shrink-0">
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
@@ -283,7 +283,7 @@ export const WeatherWidget = () => {
             </div>
 
             {/* Modal Body */}
-            <div className="p-4 sm:p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+            <div className="min-h-0 p-4 sm:p-5 space-y-4 max-h-[80vh] overflow-y-auto">
               {/* Primary Question 1: Is it Raining Today? */}
               <div
                 className={`p-3.5 rounded-xl border-2 flex items-start gap-3 shadow-xs ${

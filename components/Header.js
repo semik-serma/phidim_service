@@ -27,7 +27,7 @@ export const Header = ({
 
   return (
     <header className="font-navbar bg-white border-b border-gray-200 py-2.5 sm:py-3 px-3 sm:px-4 md:px-6" data-navbar="true">
-      <div className="max-w-[1700px] mx-auto flex flex-col md:flex-row items-center justify-between md:justify-center gap-4 md:gap-[150px]">
+      <div className="max-w-[1700px] mx-auto flex flex-col md:flex-row items-center justify-between md:justify-center gap-4 md:gap-[clamp(1rem,calc(23vw-180px),150px)]">
         
         {/* Brand Logo - Desktop & Tablet */}
         <div className="hidden md:flex items-center gap-2 cursor-pointer select-none shrink-0" onClick={() => setSelectedCategory("ALL")}>
@@ -49,7 +49,7 @@ export const Header = ({
         </div>
 
         {/* Search Bar Container */}
-        <div className="flex-1 w-full max-w-full md:max-w-xl lg:max-w-2xl">
+        <div className="flex-1 min-w-0 w-full max-w-full md:max-w-xl lg:max-w-2xl">
           <div className="flex items-center border-2 border-gray-300 rounded-lg overflow-hidden focus-within:border-green-600 focus-within:ring-2 focus-within:ring-green-600/20 transition-all bg-white shadow-xs">
             <input
               type="text"
@@ -57,13 +57,13 @@ export const Header = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={handleKeyDown}
-              className="flex-1 px-3.5 py-2 text-xs sm:text-sm text-gray-800 focus:outline-hidden font-medium"
+              className="flex-1 min-w-0 px-3.5 py-2 text-xs sm:text-sm text-gray-800 focus:outline-hidden font-medium"
             />
-            <div className="hidden sm:block border-l border-gray-200 bg-gray-50 px-2.5 py-1.5">
+            <div className="hidden sm:block min-w-0 max-w-[40%] shrink-0 border-l border-gray-200 bg-gray-50 px-2.5 py-1.5">
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="bg-transparent text-xs text-gray-700 font-bold focus:outline-hidden cursor-pointer py-0.5 uppercase"
+                className="max-w-full bg-transparent text-xs text-gray-700 font-bold focus:outline-hidden cursor-pointer py-0.5 uppercase"
               >
                 <option value="ALL">ALL SERVICES</option>
                 {SERVICE_CATEGORIES.filter((c) => c.id !== "all").map((cat) => (

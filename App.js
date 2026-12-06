@@ -23,7 +23,7 @@ import { ServiceBookingModal } from "./components/ServiceBookingModal";
 import { LanNetworkingPage } from "./components/LanNetworkingPage";
 import { ContactUsPage } from "./components/ContactUsPage";
 import { ElectricalCalculator } from "./components/calculator/ElectricalCalculator";
-import { triggerBackendWarning, BACKEND_READY, handleUnauthenticatedLike, handleUnauthenticatedBooking } from "@/lib/backendWarning";
+import { handleUnauthenticatedBooking } from "@/lib/backendWarning";
 import { useAuth } from "@/context/AuthContext";
 import { Footer } from "./components/Footer";
 import { SERVICES } from "@/data/services";
@@ -34,7 +34,6 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("ALL");
   const [visitorCount, setVisitorCount] = useState(1285);
-  const [likeCount, setLikeCount] = useState(582);
   const [isMounted, setIsMounted] = useState(false);
 
   // Service Booking Modal State
@@ -54,10 +53,6 @@ export default function App() {
       const nextVisitor = isNaN(initialVisitor) ? 1285 : initialVisitor + 1;
       localStorage.setItem("phidim_service_visitor_count", nextVisitor.toString());
       setVisitorCount(nextVisitor);
-
-      const savedLikes = localStorage.getItem("phidim_service_like_count");
-      const initialLikes = savedLikes ? parseInt(savedLikes, 10) : 582;
-      if (!isNaN(initialLikes)) setLikeCount(initialLikes);
     } catch (e) {
       console.error("Error reading localStorage:", e);
     }
@@ -111,26 +106,6 @@ export default function App() {
 
     setIsMounted(true);
   }, []);
-
-  const handleIncrementLikes = () => {
-    if (!isAuthenticated) {
-      handleUnauthenticatedLike();
-      return;
-    }
-    if (!BACKEND_READY) {
-      triggerBackendWarning();
-      return;
-    }
-    setLikeCount((prev) => {
-      const next = prev + 1;
-      try {
-        localStorage.setItem("phidim_service_like_count", next.toString());
-      } catch (e) {
-        console.error(e);
-      }
-      return next;
-    });
-  };
 
   const showToast = (msg) => {
     setToastMessage(msg);
@@ -216,24 +191,16 @@ export default function App() {
         <Navbar
           activeTab={activeTab}
           setActiveTab={(tab) => {
+            if (tab === "HOME" || tab === "ALL SERVICES") {
+              setSelectedCategory("ALL");
+            }
             setActiveTab(tab);
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}
-          onSelectCategory={handleSelectCategory}
-          onOpenTechnicianAuth={() => {
-            setActiveTab("TECHNICIAN PORTAL");
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          }}
-          likeCount={likeCount}
-          onIncrementLikes={handleIncrementLikes}
+          showSecondaryControls={false}
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}
-          selectedCategory={selectedCategory}
           visitorCount={visitorCount}
-          onOpenAuth={() => {
-            setActiveTab("LOGIN / REGISTER");
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          }}
           onSearchSubmit={() => {
             if (activeTab !== "ALL SERVICES") setActiveTab("ALL SERVICES");
           }}

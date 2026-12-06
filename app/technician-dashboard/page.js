@@ -159,7 +159,7 @@ export default function TechnicianDashboardPage({ initialTab = "dashboard" }) {
 
   return (
     <RoleGuard roles={["TECHNICIAN"]}>
-    <div className="min-h-screen bg-slate-50/70 dark:bg-[#070f0d] text-slate-900 dark:text-slate-100 font-dm-sans selection:bg-emerald-500 selection:text-white transition-colors duration-300 pb-20 lg:pb-8" data-dashboard="true">
+    <div className="min-h-screen bg-slate-50/70 dark:bg-[#070f0d] text-slate-900 dark:text-slate-100 font-dm-sans selection:bg-emerald-500 selection:text-white transition-colors duration-300 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-8" data-dashboard="true">
       {/* Toast Notification Banner */}
       <AnimatePresence>
         {toastMessage && (
@@ -188,7 +188,7 @@ export default function TechnicianDashboardPage({ initialTab = "dashboard" }) {
 
       {/* Main Layout Container */}
       <div
-        className={`transition-all duration-300 flex flex-col min-h-screen ${
+        className={`flex min-h-screen flex-col lg:transition-[padding] lg:duration-300 ${
           collapsed ? "lg:pl-[68px]" : "lg:pl-[245px]"
         }`}
       >
@@ -366,8 +366,8 @@ export default function TechnicianDashboardPage({ initialTab = "dashboard" }) {
                 />
               </section>
 
-              <section className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
-                <div className="xl:col-span-8 space-y-8">
+              <section className="grid grid-cols-1 2xl:grid-cols-12 gap-5 sm:gap-8 items-start">
+                <div className="min-w-0 2xl:col-span-8 space-y-8">
                   <TodayScheduleTimeline
                     onCallCustomer={(c) => {
                       setModalData(c);
@@ -406,7 +406,7 @@ export default function TechnicianDashboardPage({ initialTab = "dashboard" }) {
                   />
                 </div>
 
-                <div className="xl:col-span-4 space-y-8">
+                <div className="min-w-0 2xl:col-span-4 space-y-8">
                   <QuickActionsAndRightPanel
                     isOnline={isOnline}
                     setIsOnline={setIsOnline}

@@ -50,7 +50,7 @@ export function TechnicianInteractiveModals({
             initial={{ opacity: 0, scale: 0.9, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 20 }}
-            className="w-full max-w-lg rounded-3xl bg-white dark:bg-[#061812] border border-slate-200 dark:border-emerald-800/50 p-6 shadow-2xl space-y-5"
+            className="viewport-dialog w-full max-w-lg rounded-3xl bg-white dark:bg-[#061812] border border-slate-200 dark:border-emerald-800/50 p-6 shadow-2xl space-y-5"
           >
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-emerald-900/30">
               <div className="flex items-center gap-2">
@@ -118,7 +118,7 @@ export function TechnicianInteractiveModals({
             initial={{ opacity: 0, scale: 0.9, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 20 }}
-            className="w-full max-w-md rounded-3xl bg-white dark:bg-[#061812] border border-slate-200 dark:border-emerald-800/50 p-6 shadow-2xl space-y-4"
+            className="viewport-dialog w-full max-w-md rounded-3xl bg-white dark:bg-[#061812] border border-slate-200 dark:border-emerald-800/50 p-6 shadow-2xl space-y-4"
           >
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-emerald-900/30">
               <div className="flex items-center gap-2.5 min-w-0">
@@ -201,7 +201,7 @@ export function TechnicianInteractiveModals({
             initial={{ opacity: 0, scale: 0.9, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 20 }}
-            className="w-full max-w-md rounded-3xl bg-rose-950 text-white border border-rose-500 p-6 shadow-2xl space-y-4 text-center"
+            className="viewport-dialog w-full max-w-md rounded-3xl bg-rose-950 text-white border border-rose-500 p-6 shadow-2xl space-y-4 text-center"
           >
             <ShieldAlert size={48} className="mx-auto text-rose-500 animate-bounce" />
             <h3 className="text-xl font-black">EMERGENCY SOS DISPATCH TRIGGERED</h3>
@@ -231,7 +231,7 @@ export function TechnicianInteractiveModals({
             initial={{ opacity: 0, scale: 0.9, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 20 }}
-            className="w-full max-w-sm rounded-3xl bg-white dark:bg-[#061812] border border-slate-200 dark:border-emerald-800/50 p-6 shadow-2xl text-center space-y-4"
+            className="viewport-dialog w-full max-w-sm rounded-3xl bg-white dark:bg-[#061812] border border-slate-200 dark:border-emerald-800/50 p-6 shadow-2xl text-center space-y-4"
           >
             <div className="flex items-center justify-between pb-2">
               <h3 className="text-sm font-black text-slate-900 dark:text-white">
@@ -256,7 +256,7 @@ export function TechnicianInteractiveModals({
             initial={{ opacity: 0, scale: 0.9, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 20 }}
-            className="w-full max-w-md rounded-3xl bg-white dark:bg-[#061812] border border-slate-200 dark:border-emerald-800/50 p-6 shadow-2xl space-y-4"
+            className="viewport-dialog w-full max-w-md rounded-3xl bg-white dark:bg-[#061812] border border-slate-200 dark:border-emerald-800/50 p-6 shadow-2xl space-y-4"
           >
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-emerald-900/30">
               <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">

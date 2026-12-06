@@ -585,7 +585,7 @@ export function HomepageCommentSection() {
         <div className="flex items-stretch justify-between border-y border-gray-300 dark:border-slate-700">
           
           {/* Left: Author Header + Post Statement Text */}
-          <div className="flex-1 py-3 pr-4 sm:pr-6 space-y-2">
+          <div className="flex-1 min-w-0 py-3 pr-4 sm:pr-6 space-y-2">
             {/* Author Header */}
             <div className="flex items-center gap-2.5">
               <div className="relative w-9 h-9 md:w-10 md:h-10 rounded-full overflow-hidden ring-2 ring-emerald-500/40 bg-slate-900 shrink-0">
@@ -595,7 +595,7 @@ export function HomepageCommentSection() {
                   className="w-full h-full object-cover"
                 />
               </div>
-              <div className="flex items-center gap-2 text-xs md:text-sm font-bold text-gray-800 dark:text-gray-200">
+              <div className="flex flex-wrap items-center gap-2 text-xs md:text-sm font-bold text-gray-800 dark:text-gray-200">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                 <span className="text-gray-900 dark:text-white font-extrabold tracking-tight">
                   {featuredPost.author.name}

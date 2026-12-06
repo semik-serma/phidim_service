@@ -759,7 +759,7 @@ export function VideoVoiceCallModal({
           initial={{ opacity: 0, scale: 0.94 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.94 }}
-          className="relative w-full h-full max-w-7xl max-h-[95vh] bg-slate-950 rounded-3xl overflow-hidden border border-slate-800 shadow-2xl flex flex-col"
+          className="relative w-full h-full max-w-7xl bg-slate-950 rounded-3xl overflow-hidden border border-slate-800 shadow-2xl flex flex-col"
         >
           {/* Floating Emoji Reactions */}
           <div className="absolute inset-0 pointer-events-none z-50 overflow-hidden">
@@ -834,7 +834,7 @@ export function VideoVoiceCallModal({
           </div>
 
           {/* Main Stage View Area */}
-          <div className="relative flex-1 bg-slate-900 overflow-hidden flex items-center justify-center">
+          <div className="relative min-h-0 flex-1 bg-slate-900 overflow-hidden flex items-center justify-center">
             {/* Permission Denied Banner */}
             {mediaError && (
               <div className="absolute top-20 left-1/2 -translate-x-1/2 z-40 bg-amber-500/90 text-slate-950 px-4 py-2 rounded-2xl text-xs font-black flex items-center gap-2 shadow-xl backdrop-blur-md">
@@ -880,7 +880,7 @@ export function VideoVoiceCallModal({
 
             {/* Picture-in-Picture (PiP) Local Camera Preview */}
             <div
-              className={`absolute bottom-24 right-4 sm:right-6 z-30 w-32 h-44 sm:w-44 sm:h-60 rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-slate-700 bg-slate-950 shadow-2xl transition-all ${
+              className={`absolute bottom-3 right-3 sm:right-6 z-30 w-24 sm:w-44 aspect-[3/4] max-h-[60%] rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-slate-700 bg-slate-950 shadow-2xl transition-all ${
                 isScreenSharing ? "ring-2 ring-blue-500" : ""
               }`}
             >
@@ -915,7 +915,7 @@ export function VideoVoiceCallModal({
                   animate={{ x: 0 }}
                   exit={{ x: "100%" }}
                   transition={{ type: "spring", damping: 25, stiffness: 280 }}
-                  className="absolute top-0 right-0 bottom-0 w-80 sm:w-96 bg-slate-950/95 border-l border-slate-800 shadow-2xl backdrop-blur-2xl z-40 flex flex-col"
+                  className="absolute top-0 right-0 bottom-0 w-80 sm:w-96 max-w-full bg-slate-950/95 border-l border-slate-800 shadow-2xl backdrop-blur-2xl z-40 flex flex-col"
                 >
                   {/* Chat Header */}
                   <div className="p-4 border-b border-slate-800 flex items-center justify-between text-white">
@@ -978,7 +978,7 @@ export function VideoVoiceCallModal({
                         value={chatInput}
                         onChange={(e) => setChatInput(e.target.value)}
                         placeholder="Type message to meeting..."
-                        className="flex-1 px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500"
+                        className="min-w-0 flex-1 px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500"
                       />
                       <button
                         type="submit"
@@ -995,7 +995,7 @@ export function VideoVoiceCallModal({
           </div>
 
           {/* Bottom Floating Call Controls */}
-          <div className="p-4 sm:p-6 bg-slate-950/90 border-t border-slate-800/80 flex items-center justify-center gap-2 sm:gap-4 relative z-30">
+          <div className="p-2 sm:p-6 bg-slate-950/90 border-t border-slate-800/80 flex flex-wrap items-center justify-center gap-1.5 sm:gap-4 relative z-30">
             {callState === "RINGING" ? (
               /* Ringing State Actions */
               <div className="flex items-center gap-4">

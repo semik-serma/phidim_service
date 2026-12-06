@@ -440,7 +440,7 @@ export default function UserDashboardNewUI({ initialTab = "dashboard" }) {
       {/* ========================================================================= */}
       <aside
         className={`w-[245px] lg:w-[250px] bg-[#0f0f14] border-r border-white/[0.06] p-4 flex flex-col justify-between flex-shrink-0 z-30 transition-all duration-300 ${
-          mobileSidebarOpen ? "fixed inset-y-0 left-0 shadow-2xl z-50 flex" : "hidden lg:flex"
+          mobileSidebarOpen ? "fixed inset-y-0 left-0 max-w-full overflow-y-auto shadow-2xl z-50 flex lg:static lg:shadow-none" : "hidden lg:flex"
         }`}
       >
         <div className="space-y-6">
@@ -700,9 +700,9 @@ export default function UserDashboardNewUI({ initialTab = "dashboard" }) {
             </h1>
 
             {/* Right Controls: Search, Bell, White CTA Button */}
-            <div className="flex items-center gap-3">
+            <div className="relative flex items-center gap-2 sm:gap-3">
               {/* Search Bar */}
-              <div className="relative flex-1 sm:w-56">
+              <div className="relative min-w-0 flex-1 sm:w-56">
                 <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-500" />
                 <input
                   type="text"
@@ -714,7 +714,7 @@ export default function UserDashboardNewUI({ initialTab = "dashboard" }) {
               </div>
 
               {/* Notification Bell */}
-              <div ref={notificationRef} className="relative flex-shrink-0">
+              <div ref={notificationRef} className="shrink-0">
                 <button
                   onClick={() => setIsNotificationOpen(!isNotificationOpen)}
                   className="p-2.5 rounded-xl bg-[#15151e] border border-white/10 hover:border-white/20 text-neutral-300 hover:text-white transition-colors relative"
@@ -731,7 +731,7 @@ export default function UserDashboardNewUI({ initialTab = "dashboard" }) {
                       initial={{ opacity: 0, y: 8, scale: 0.95 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 8, scale: 0.95 }}
-                      className="absolute right-0 top-12 w-80 bg-[#161620] border border-white/15 rounded-2xl p-3 shadow-2xl z-50 space-y-2 backdrop-blur-2xl"
+                      className="absolute right-0 top-12 w-80 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-10rem)] overflow-y-auto bg-[#161620] border border-white/15 rounded-2xl p-3 shadow-2xl z-50 space-y-2 backdrop-blur-2xl"
                     >
                       <div className="flex items-center justify-between pb-2 border-b border-white/10">
                         <span className="text-xs font-bold text-white">Notifications</span>
@@ -763,7 +763,7 @@ export default function UserDashboardNewUI({ initialTab = "dashboard" }) {
               {/* White Primary CTA Button: Book Service (Replicating Deposit button) */}
               <button
                 onClick={() => setIsBookingModalOpen(true)}
-                className="bg-white text-black font-bold text-xs px-5 py-2.5 rounded-full hover:bg-neutral-200 active:scale-95 transition-all shadow-md flex items-center gap-1.5 flex-shrink-0"
+                className="bg-white text-black font-bold text-xs px-3 sm:px-5 py-2.5 rounded-full hover:bg-neutral-200 active:scale-95 transition-all shadow-md flex items-center gap-1.5 shrink-0"
               >
                 <span>Book Service</span>
               </button>
@@ -915,14 +915,14 @@ export default function UserDashboardNewUI({ initialTab = "dashboard" }) {
                   return (
                     <div
                       key={item.id}
-                      className="p-2.5 rounded-2xl bg-[#181822]/60 hover:bg-[#181822] border border-white/[0.05] flex items-center justify-between transition-all"
+                      className="p-2.5 rounded-2xl bg-[#181822]/60 hover:bg-[#181822] border border-white/[0.05] flex items-center justify-between gap-2 transition-all"
                     >
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-xl bg-white/[0.06] border border-white/10 flex items-center justify-center text-white">
+                        <div className="w-8 h-8 shrink-0 rounded-xl bg-white/[0.06] border border-white/10 flex items-center justify-center text-white">
                           <Icon size={16} />
                         </div>
                         <div>
-                          <p className="text-xs font-bold text-white truncate max-w-[130px] sm:max-w-[170px]">
+                          <p className="text-xs font-bold text-white wrap-anywhere">
                             {item.name}
                           </p>
                           <p className="text-[10px] text-neutral-400 font-mono">{item.price}</p>
@@ -935,7 +935,7 @@ export default function UserDashboardNewUI({ initialTab = "dashboard" }) {
                           setBookServiceId(item.id);
                           setIsBookingModalOpen(true);
                         }}
-                        className="px-3 py-1 rounded-xl bg-[#22222c] hover:bg-[#2c2c38] text-white text-[11px] font-semibold border border-white/10 transition-all shadow-xs"
+                        className="shrink-0 px-3 py-1 rounded-xl bg-[#22222c] hover:bg-[#2c2c38] text-white text-[11px] font-semibold border border-white/10 transition-all shadow-xs"
                       >
                         Book
                       </button>
@@ -1198,7 +1198,7 @@ export default function UserDashboardNewUI({ initialTab = "dashboard" }) {
               initial={{ opacity: 0, scale: 0.95, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              className="w-full max-w-lg bg-[#14141e] border border-white/15 rounded-3xl p-6 shadow-2xl space-y-4 text-white"
+              className="viewport-dialog w-full max-w-lg bg-[#14141e] border border-white/15 rounded-3xl p-6 shadow-2xl space-y-4 text-white"
             >
               <div className="flex items-center justify-between pb-3 border-b border-white/10">
                 <div className="flex items-center gap-2.5">
@@ -1325,7 +1325,7 @@ export default function UserDashboardNewUI({ initialTab = "dashboard" }) {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-md bg-[#14141e] border border-white/15 rounded-3xl p-6 shadow-2xl space-y-4 text-white"
+              className="viewport-dialog w-full max-w-md bg-[#14141e] border border-white/15 rounded-3xl p-6 shadow-2xl space-y-4 text-white"
             >
               <div className="flex items-center justify-between pb-3 border-b border-white/10">
                 <div className="flex items-center gap-2">
@@ -1501,7 +1501,7 @@ export default function UserDashboardNewUI({ initialTab = "dashboard" }) {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-md bg-[#14141e] border border-white/15 rounded-3xl p-6 shadow-2xl space-y-4 text-white"
+              className="viewport-dialog w-full max-w-md bg-[#14141e] border border-white/15 rounded-3xl p-6 shadow-2xl space-y-4 text-white"
             >
               <div className="flex items-center justify-between pb-3 border-b border-white/10">
                 <div className="flex items-center gap-2.5">
@@ -1570,7 +1570,7 @@ export default function UserDashboardNewUI({ initialTab = "dashboard" }) {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-2xl bg-[#14141e] border border-white/15 rounded-3xl p-6 shadow-2xl text-white max-h-[90vh] overflow-y-auto"
+              className="viewport-dialog w-full max-w-2xl bg-[#14141e] border border-white/15 rounded-3xl p-6 shadow-2xl text-white"
             >
               <div className="flex items-center justify-between pb-3 border-b border-white/10 mb-4">
                 <h3 className="text-base font-bold text-white">Account Settings & Profile</h3>

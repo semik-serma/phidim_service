@@ -104,7 +104,7 @@ export function AnnouncementManager() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-gradient-to-r from-emerald-700 via-teal-700 to-emerald-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl flex items-center justify-between">
+      <div className="bg-gradient-to-r from-emerald-700 via-teal-700 to-emerald-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl flex flex-wrap gap-4 items-center justify-between">
         <div>
           <h2 className="text-2xl font-black flex items-center gap-3">
             <Megaphone size={26} />
@@ -170,7 +170,7 @@ export function AnnouncementManager() {
                   </div>
 
                   <div className="flex flex-wrap gap-4">
-                    <div className="space-y-1.5 flex-1 min-w-[200px]">
+                    <div className="space-y-1.5 flex-1 basis-52 min-w-0">
                       <label className="text-xs font-extrabold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Optional Link URL</label>
                       <input
                         type="url"
@@ -198,7 +198,7 @@ export function AnnouncementManager() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 pt-1">
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
                     <button onClick={saveEdit}
                       className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow-md transition-all cursor-pointer">
                       <Save size={14} />
@@ -213,7 +213,7 @@ export function AnnouncementManager() {
                 </div>
               ) : (
                 /* ─── View Mode ─── */
-                <div className="p-4 flex items-center gap-3 sm:gap-4">
+                <div className="p-4 flex flex-wrap items-center gap-3 sm:gap-4">
                   {/* Color swatch */}
                   <div className={`w-3 h-10 rounded-full shrink-0 ${COLOR_OPTIONS.find((c) => c.value === item.color)?.preview || "bg-emerald-500"}`} />
 
@@ -292,7 +292,7 @@ export function AnnouncementManager() {
           </div>
 
           <div className="flex flex-wrap gap-4">
-            <div className="flex-1 min-w-[200px] space-y-1.5">
+            <div className="flex-1 basis-52 min-w-0 space-y-1.5">
               <label className="text-xs font-extrabold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Link URL (optional)</label>
               <input type="url" value={newDraft.link}
                 onChange={(e) => setNewDraft({ ...newDraft, link: e.target.value })}
@@ -316,7 +316,7 @@ export function AnnouncementManager() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 pt-1">
+          <div className="flex flex-wrap items-center gap-2 pt-1">
             <button onClick={handleCreate}
               className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow-md transition-all cursor-pointer">
               <Megaphone size={14} />

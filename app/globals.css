@@ -396,3 +396,9 @@
 .calculator-scroll-target {
   scroll-margin-top: 80px;
 }
+
+.viewport-dialog {
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}

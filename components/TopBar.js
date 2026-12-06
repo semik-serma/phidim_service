@@ -38,7 +38,7 @@ export const TopBar = () => {
       <div className="max-w-[1700px] mx-auto flex flex-wrap items-center justify-between gap-3">
         
         {/* Left Area: Location & PhidimBazar.com Ad Badge */}
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-x-3 gap-y-1">
           <div className="hidden lg:block text-left font-black text-white text-xs uppercase tracking-wider">
             Phidim, Panchthar • Nepal
           </div>
@@ -48,13 +48,13 @@ export const TopBar = () => {
             href="https://phidimbazar.com"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-sky-400 via-cyan-400 to-blue-500 hover:from-sky-500 hover:to-blue-600 text-slate-950 font-black px-3.5 py-1 rounded-full text-xs shadow-md border border-cyan-200/80 hover:scale-105 transition-all cursor-pointer tracking-tight"
+            className="inline-flex min-w-0 max-w-full items-center justify-center gap-2 bg-gradient-to-r from-sky-400 via-cyan-400 to-blue-500 hover:from-sky-500 hover:to-blue-600 text-slate-950 font-black px-3.5 py-1 rounded-full text-xs shadow-md border border-cyan-200/80 hover:scale-105 transition-all cursor-pointer tracking-tight"
             title="Visit PhidimBazar.com - Phidim's Local Online Marketplace"
           >
             <Sparkles className="w-4 h-4 text-amber-300 fill-amber-300 shrink-0 animate-bounce" />
             <span className="uppercase text-[9px] bg-slate-950 text-cyan-300 px-1.5 py-0.5 rounded-xs font-black tracking-widest shrink-0">AD</span>
-            <div className="w-[220px] sm:w-[280px] md:w-[330px] overflow-hidden text-ellipsis whitespace-nowrap text-center text-slate-950 font-extrabold">
-              <span key={adIndex} className="font-extrabold text-slate-950 animate-slide-right inline-block whitespace-nowrap">
+            <div className="min-w-0 w-[220px] sm:w-[280px] md:w-[330px] overflow-hidden sm:truncate text-center text-slate-950 font-extrabold">
+              <span key={adIndex} className="font-extrabold text-slate-950 animate-slide-right inline-block sm:whitespace-nowrap">
                 {adTexts[adIndex]}
               </span>
             </div>
@@ -68,7 +68,7 @@ export const TopBar = () => {
         </div>
 
         {/* Right Area: Nepali Time & BS Date + Flag */}
-        <div className="flex items-center justify-center md:justify-end gap-3 text-gray-900 font-bold mt-1 md:mt-0">
+        <div className="flex min-w-0 max-w-full items-center justify-center md:justify-end gap-2 sm:gap-3 text-gray-900 font-bold mt-1 md:mt-0">
           <div className="flex items-center gap-2 bg-white/35 backdrop-blur-xs px-3 py-1 rounded-full text-xs sm:text-sm font-bold">
             <span className="text-gray-950 font-black">नेपाली समय</span>
             <span className="font-extrabold text-black">{timeStr || "—"}</span>

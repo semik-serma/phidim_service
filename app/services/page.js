@@ -197,7 +197,7 @@ export default function ServicesPage() {
       </div>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-7xl mx-auto px-4 md:px-8 py-10 space-y-12">
+      <main className="flex-1 w-full max-w-7xl mx-auto px-4 md:px-8 py-10 space-y-12">
         
         {/* Page Hero Title */}
         <div className="bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 text-white rounded-3xl p-8 sm:p-12 shadow-xl border border-slate-800 relative overflow-hidden text-center">

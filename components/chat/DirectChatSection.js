@@ -272,15 +272,15 @@ export function DirectChatSection({
   };
 
   return (
-    <div className="relative w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xl overflow-hidden flex flex-col h-[740px] max-h-[88vh]">
+    <div className="relative w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xl overflow-hidden flex flex-col h-[740px] max-h-[88dvh] @container">
       {/* Top Main Application Hub Bar */}
-      <div className="px-6 py-4 bg-slate-900 text-white flex items-center justify-between border-b border-slate-800 shrink-0">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-2xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+      <div className="px-3 sm:px-6 py-3 sm:py-4 bg-slate-900 text-white flex items-center justify-between gap-2 border-b border-slate-800 shrink-0">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+          <div className="shrink-0 p-2.5 rounded-2xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
             <MessageSquare size={20} />
           </div>
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1 sm:gap-2">
               <h2 className="text-base font-black tracking-tight text-white">Live Messages & Dispatch Hub</h2>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
@@ -293,7 +293,7 @@ export function DirectChatSection({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
             onClick={() => setShowNewChatModal(true)}
@@ -309,8 +309,8 @@ export function DirectChatSection({
       <div className="flex flex-1 overflow-hidden relative">
         {/* ── Left Sidebar: Conversations & Directory ── */}
         <div
-          className={`w-full md:w-[340px] lg:w-[380px] border-r border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex flex-col shrink-0 transition-all ${
-            selectedUser ? "hidden md:flex" : "flex"
+          className={`w-full @min-[680px]:w-2/5 @min-[680px]:max-w-[380px] @min-[680px]:border-r border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex-col shrink-0 transition-all ${
+            selectedUser ? "hidden @min-[680px]:flex" : "flex"
           }`}
         >
           {/* Search Box */}
@@ -430,8 +430,8 @@ export function DirectChatSection({
 
         {/* ── Right: Active Chat View Area ── */}
         <div
-          className={`flex-1 flex flex-col bg-white dark:bg-slate-900 transition-all ${
-            selectedUser ? "flex" : "hidden md:flex"
+          className={`flex-1 min-w-0 flex-col bg-white dark:bg-slate-900 transition-all ${
+            selectedUser ? "flex" : "hidden @min-[680px]:flex"
           }`}
         >
           {selectedUser ? (
@@ -443,7 +443,7 @@ export function DirectChatSection({
                   <button
                     type="button"
                     onClick={() => setSelectedUser(null)}
-                    className="p-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 md:hidden"
+                    className="p-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 @min-[680px]:hidden"
                     title="Back to conversations"
                   >
                     <ArrowLeft size={16} />
@@ -492,7 +492,7 @@ export function DirectChatSection({
                     title="Start Live Voice Call"
                   >
                     <Phone size={16} className="text-emerald-600 dark:text-emerald-400" />
-                    <span className="hidden lg:inline">Voice Call</span>
+                    <span className="hidden @min-[900px]:inline">Voice Call</span>
                   </button>
 
                   <button
@@ -502,7 +502,7 @@ export function DirectChatSection({
                     title="Start HD Video Call"
                   >
                     <Video size={16} />
-                    <span className="hidden lg:inline">Video Call</span>
+                    <span className="hidden @min-[900px]:inline">Video Call</span>
                   </button>
 
                   <button
@@ -580,7 +580,7 @@ export function DirectChatSection({
                                 : "bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-bl-xs border border-slate-200/80 dark:border-slate-700/80"
                             }`}
                           >
-                            <p className="whitespace-pre-wrap">{msg.text}</p>
+                            <p className="whitespace-pre-wrap wrap-anywhere">{msg.text}</p>
 
                             {/* Message Reaction Badge */}
                             {msg.reaction && (
@@ -664,7 +664,7 @@ export function DirectChatSection({
                     onChange={(e) => setInputText(e.target.value)}
                     onKeyDown={handleKeyDown}
                     placeholder={`Message ${selectedUser.displayName || selectedUser.name}...`}
-                    className="flex-1 px-4 py-3 bg-slate-100/80 dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 text-xs sm:text-sm font-medium text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 transition-all"
+                    className="flex-1 min-w-0 px-3 sm:px-4 py-3 bg-slate-100/80 dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 text-xs sm:text-sm font-medium text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 transition-all"
                   />
 
                   {/* Send Button */}
@@ -695,7 +695,7 @@ export function DirectChatSection({
 
         {/* ── Contact Details Slide-Over Drawer ── */}
         {showContactDrawer && selectedUser && (
-          <div className="w-80 border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 p-6 flex flex-col space-y-6 shrink-0 absolute right-0 top-0 bottom-0 z-30 shadow-2xl animate-in slide-in-from-right duration-200">
+          <div className="w-80 max-w-full overflow-y-auto border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 p-6 flex flex-col space-y-6 shrink-0 absolute right-0 top-0 bottom-0 z-30 shadow-2xl animate-in slide-in-from-right duration-200">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
               <h4 className="text-sm font-black text-slate-900 dark:text-white">Contact Profile</h4>
               <button
@@ -771,7 +771,7 @@ export function DirectChatSection({
       {/* ── New Chat / User Selection Modal ── */}
       {showNewChatModal && (
         <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-md">
-          <div className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
+          <div className="viewport-dialog w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
             <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
               <div>
                 <h3 className="text-base font-black text-slate-900 dark:text-white">Start New Conversation</h3>

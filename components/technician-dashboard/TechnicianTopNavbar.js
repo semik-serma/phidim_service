@@ -48,20 +48,20 @@ export function TechnicianTopNavbar({
 
   return (
     <header className="sticky top-0 z-30 h-[58px] bg-white/85 dark:bg-[#050e0b]/85 backdrop-blur-xl border-b border-slate-200/80 dark:border-emerald-900/30 px-4 sm:px-6 transition-colors duration-300">
-      <div className="flex items-center justify-between h-full gap-3 max-w-7xl mx-auto">
+      <div className="flex items-center justify-between h-full gap-2 sm:gap-3 max-w-7xl mx-auto">
         {/* Left Section: Menu Toggle & Title */}
         <div className="flex items-center gap-2.5 min-w-0">
           <button
             onClick={() => setMobileOpen(true)}
-            className="p-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-emerald-950/60 lg:hidden transition-all border border-slate-200 dark:border-emerald-800/40"
+            className="shrink-0 p-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-emerald-950/60 lg:hidden transition-all border border-slate-200 dark:border-emerald-800/40"
             aria-label="Open sidebar navigation"
           >
             <Menu size={18} />
           </button>
 
-          <div className="leading-tight">
+          <div className="min-w-0 leading-tight">
             <div className="flex items-center gap-1.5">
-              <h1 className="text-sm sm:text-base font-black text-slate-900 dark:text-white tracking-tight capitalize">
+              <h1 className="text-sm sm:text-base font-black text-slate-900 dark:text-white tracking-tight capitalize truncate">
                 {activeTab.replace("-", " ")}
               </h1>
               <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-700/50">
@@ -76,13 +76,13 @@ export function TechnicianTopNavbar({
         </div>
 
         {/* Center: Search Bar */}
-        <div className="flex-1 max-w-sm hidden md:block">
+        <div className="hidden min-w-0 flex-1 max-w-sm md:block">
           <div
             onClick={onOpenSearch}
             className="group relative flex items-center w-full h-8.5 px-3 rounded-xl bg-slate-100 dark:bg-emerald-950/40 border border-slate-200/80 dark:border-emerald-800/40 text-slate-500 dark:text-slate-400 hover:border-emerald-500 dark:hover:border-emerald-500/60 transition-all cursor-pointer shadow-inner"
           >
-            <Search size={14} className="text-slate-400 group-hover:text-emerald-500 transition-colors mr-2" />
-            <span className="text-xs font-medium truncate flex-1">
+            <Search size={14} className="shrink-0 text-slate-400 group-hover:text-emerald-500 transition-colors mr-2" />
+            <span className="min-w-0 flex-1 truncate text-xs font-medium">
               Search jobs, customers, locations...
             </span>
             <kbd className="hidden lg:inline-flex items-center gap-1 px-1.5 py-0.2 text-[10px] font-mono font-semibold bg-white dark:bg-slate-900 border border-slate-300 dark:border-emerald-800 rounded-md text-slate-400 shadow-xs">
@@ -92,7 +92,7 @@ export function TechnicianTopNavbar({
         </div>
 
         {/* Right Section: Home Button, Actions, Status Toggle & Profile */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           {/* Go Back to Home Page Button */}
           <a
             href="/"
@@ -127,7 +127,7 @@ export function TechnicianTopNavbar({
           {/* Dark Mode Toggle */}
           <button
             onClick={() => setDarkMode(!darkMode)}
-            className="p-2.5 rounded-2xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-emerald-950/60 transition-all border border-slate-200 dark:border-emerald-800/40"
+            className="p-1.5 sm:p-2.5 rounded-2xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-emerald-950/60 transition-all border border-slate-200 dark:border-emerald-800/40"
             title="Toggle Dark Mode"
           >
             {darkMode ? <Sun size={18} className="text-amber-400" /> : <Moon size={18} />}
@@ -139,7 +139,7 @@ export function TechnicianTopNavbar({
               if (setActiveTab) setActiveTab("friends");
               else showToast("Opening Customer & Support Direct Messages...");
             }}
-            className="relative p-2.5 rounded-2xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-emerald-950/60 transition-all border border-slate-200 dark:border-emerald-800/40 cursor-pointer"
+            className="relative p-1.5 sm:p-2.5 rounded-2xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-emerald-950/60 transition-all border border-slate-200 dark:border-emerald-800/40 cursor-pointer"
             title="Messages & Community"
           >
             <MessageSquare size={18} />
@@ -149,7 +149,7 @@ export function TechnicianTopNavbar({
           {/* Notification Bell */}
           <button
             onClick={() => showToast("5 New Job Notifications from Phidim Dispatch Center")}
-            className="relative p-2.5 rounded-2xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-emerald-950/60 transition-all border border-slate-200 dark:border-emerald-800/40"
+            className="relative p-1.5 sm:p-2.5 rounded-2xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-emerald-950/60 transition-all border border-slate-200 dark:border-emerald-800/40"
             title="Notifications"
           >
             <Bell size={18} />
@@ -179,7 +179,7 @@ export function TechnicianTopNavbar({
                   initial={{ opacity: 0, y: 10, scale: 0.95 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                  className="absolute right-0 mt-2 w-64 rounded-3xl bg-white dark:bg-[#061812] shadow-2xl border border-slate-200 dark:border-emerald-800/50 p-2.5 z-50 text-xs font-medium space-y-1"
+                  className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-3xl bg-white dark:bg-[#061812] shadow-2xl border border-slate-200 dark:border-emerald-800/50 p-2.5 z-50 text-xs font-medium space-y-1"
                 >
                   <div className="p-3 bg-emerald-50 dark:bg-emerald-950/50 rounded-2xl border border-emerald-200 dark:border-emerald-800/40 mb-2">
                     <div className="flex items-center gap-2">

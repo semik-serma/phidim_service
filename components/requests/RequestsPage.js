@@ -149,7 +149,7 @@ export default function RequestsPage({ requests = [], userRole }) {
           </form>
         )}
 
-        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+        <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-slate-100 text-left text-xs uppercase text-slate-500">
               <tr>

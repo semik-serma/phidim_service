@@ -152,12 +152,12 @@ export function UserCommandPalette({ isOpen, onClose, onSelectTab }) {
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 px-4 bg-slate-950/70 backdrop-blur-md">
+    <div className="fixed inset-0 z-50 flex items-start justify-center p-4 sm:pt-16 bg-slate-950/70 backdrop-blur-md">
       <motion.div
         initial={{ opacity: 0, scale: 0.95, y: -20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: -20 }}
-        className="w-full max-w-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl overflow-hidden"
+        className="w-full max-w-2xl max-h-full flex flex-col bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl overflow-hidden"
       >
         {/* Search Header */}
         <div className="relative flex items-center border-b border-slate-100 dark:border-slate-800 px-5 py-4">

@@ -518,7 +518,7 @@ export default function AdminDashboardNewUI() {
   };
 
   return (
-    <div className="flex flex-col h-screen w-full bg-[#f4f7f5] dark:bg-[#040e0b] text-slate-900 dark:text-slate-100 overflow-hidden font-dm-sans select-none" data-dashboard="true">
+    <div className="flex flex-col h-dvh w-full bg-[#f4f7f5] dark:bg-[#040e0b] text-slate-900 dark:text-slate-100 overflow-hidden font-dm-sans select-none" data-dashboard="true">
       {/* Toast Notification */}
       <AnimatePresence>
         {toastMessage && (
@@ -539,16 +539,16 @@ export default function AdminDashboardNewUI() {
       {/* ========================================================================= */}
       <header className="h-[52px] sm:h-[56px] glass-effect-header text-white px-3 sm:px-6 flex items-center justify-between shadow-md relative z-40 flex-shrink-0">
         {/* Left: App Title + Role Badge */}
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-2">
           <button
             onClick={() => setMobileContactsOpen(!mobileContactsOpen)}
-            className="lg:hidden p-1.5 rounded-xl bg-emerald-800/70 hover:bg-emerald-700 text-white backdrop-blur-md transition-all"
+            className="xl:hidden shrink-0 p-1.5 rounded-xl bg-emerald-800/70 hover:bg-emerald-700 text-white backdrop-blur-md transition-all"
             title="Toggle Users Panel"
           >
             <Users size={18} />
           </button>
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center text-white font-black shadow-inner border border-white/25">
+          <div className="flex min-w-0 items-center gap-2">
+            <div className="w-8 h-8 shrink-0 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center text-white font-black shadow-inner border border-white/25">
               <ShieldCheck size={18} className="text-white drop-shadow" />
             </div>
             <h1 className="text-base sm:text-lg font-bold tracking-tight text-white drop-shadow-sm truncate">
@@ -561,7 +561,7 @@ export default function AdminDashboardNewUI() {
         </div>
 
         {/* Center: Live Weather & Dual Time Pill */}
-        <div className="hidden md:flex items-center justify-center">
+        <div className="hidden lg:flex shrink-0 items-center justify-center">
           <div className="bg-[#054316]/80 hover:bg-[#054316]/95 border border-white/20 backdrop-blur-md px-4 py-1.5 rounded-full flex items-center gap-3 lg:gap-5 text-[11px] lg:text-xs font-semibold text-white/95 shadow-inner transition-colors">
             <span className="flex items-center gap-1.5 text-emerald-100">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
@@ -714,7 +714,7 @@ export default function AdminDashboardNewUI() {
                   initial={{ opacity: 0, y: 8, scale: 0.95 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 8, scale: 0.95 }}
-                  className="absolute right-0 top-11 w-64 bg-white/95 dark:bg-[#071911]/95 backdrop-blur-2xl rounded-2xl shadow-2xl border border-emerald-500/20 p-2 z-50 space-y-1"
+                  className="absolute -right-12 sm:right-0 top-11 w-64 bg-white/95 dark:bg-[#071911]/95 backdrop-blur-2xl rounded-2xl shadow-2xl border border-emerald-500/20 p-2 z-50 space-y-1"
                 >
                   <div className="px-3 py-2 border-b border-slate-100 dark:border-emerald-900/40">
                     <div className="flex items-center justify-between">
@@ -805,9 +805,9 @@ export default function AdminDashboardNewUI() {
                   initial={{ opacity: 0, y: 8, scale: 0.95 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 8, scale: 0.95 }}
-                  className="absolute right-0 top-11 w-80 sm:w-96 bg-white/95 dark:bg-[#071911]/95 backdrop-blur-2xl rounded-2xl shadow-2xl border border-emerald-500/20 p-3 z-50 space-y-2"
+                  className="absolute right-0 top-11 w-80 sm:w-96 max-w-[calc(100vw-2.5rem)] max-h-[calc(100dvh-7rem)] overflow-y-auto bg-white/95 dark:bg-[#071911]/95 backdrop-blur-2xl rounded-2xl shadow-2xl border border-emerald-500/20 p-3 z-50 space-y-2"
                 >
-                  <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-emerald-900/40">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-emerald-900/40">
                     <div className="flex items-center gap-2">
                       <Bell size={15} className="text-emerald-600 dark:text-emerald-400" />
                       <h4 className="text-xs font-bold text-slate-800 dark:text-white">Admin Notifications</h4>
@@ -882,7 +882,7 @@ export default function AdminDashboardNewUI() {
         {/* ----------------------------------------------------------------------- */}
         <nav
           aria-label="Admin Navigation Rail"
-          className="w-[52px] sm:w-[58px] glass-effect-rail text-white flex flex-col items-center py-4 justify-between flex-shrink-0 z-20 shadow-lg"
+          className="w-[52px] sm:w-[58px] glass-effect-rail text-white flex flex-col items-center py-4 gap-2 justify-between overflow-y-auto flex-shrink-0 z-20 shadow-lg"
         >
           {/* Top Icons */}
           <div className="flex flex-col items-center gap-2.5 w-full px-1">
@@ -983,8 +983,8 @@ export default function AdminDashboardNewUI() {
         {/* 3B. SECONDARY VIBRANT GREEN SIDEBAR PANEL (ALL USERS & TECHS)           */}
         {/* ----------------------------------------------------------------------- */}
         <aside
-          className={`w-[290px] sm:w-[320px] glass-effect-sidebar flex flex-col flex-shrink-0 z-20 transition-transform duration-300 ${
-            mobileContactsOpen ? "absolute inset-y-0 left-[52px] z-40 shadow-2xl" : "hidden lg:flex"
+          className={`w-[320px] max-w-[calc(100%-52px)] sm:max-w-[calc(100%-58px)] glass-effect-sidebar flex flex-col flex-shrink-0 z-20 transition-transform duration-300 ${
+            mobileContactsOpen ? "absolute inset-y-0 left-[52px] sm:left-[58px] z-40 shadow-2xl xl:static xl:shadow-none" : "hidden xl:flex"
           }`}
         >
           {/* Top Search Input Box */}
@@ -1143,15 +1143,15 @@ export default function AdminDashboardNewUI() {
         {/* ----------------------------------------------------------------------- */}
         {/* 3C. MAIN CONTENT WORKSPACE (Frosted Glass Canvas)                        */}
         {/* ----------------------------------------------------------------------- */}
-        <main className="flex-1 bg-gradient-to-br from-[#f8faf9]/90 via-[#f0f6f2]/80 to-[#e9f3eb]/90 dark:from-[#06150e]/95 dark:via-[#091e14]/90 dark:to-[#05110b]/95 backdrop-blur-xl flex flex-col justify-between overflow-hidden relative">
+        <main className="flex-1 min-w-0 bg-gradient-to-br from-[#f8faf9]/90 via-[#f0f6f2]/80 to-[#e9f3eb]/90 dark:from-[#06150e]/95 dark:via-[#091e14]/90 dark:to-[#05110b]/95 backdrop-blur-xl flex flex-col justify-between overflow-hidden relative">
           {/* =================================================================== */}
           {/* WORKSPACE VIEW: CHAT / ANALYTICS / CATEGORIES / USERS               */}
           {/* =================================================================== */}
 
           {adminViewMode === "analytics" ? (
             /* 1. OPERATIONS & ANALYTICS MODE */
-            <div className="flex-1 overflow-y-auto p-6 space-y-6 animate-in fade-in duration-300">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+            <div className="flex-1 overflow-y-auto p-3 sm:p-6 space-y-6 animate-in fade-in duration-300">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
                 <div>
                   <h2 className="text-lg font-black text-slate-900">Phidim Operations & Analytics</h2>
                   <p className="text-xs text-slate-500">Live operational overview of home services across Panchthar district.</p>
@@ -1242,8 +1242,8 @@ export default function AdminDashboardNewUI() {
             </div>
           ) : adminViewMode === "categories" ? (
             /* 2. CATEGORIES & SERVICES MANAGER MODE */
-            <div className="flex-1 overflow-y-auto p-6 space-y-6 animate-in fade-in duration-300">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+            <div className="flex-1 overflow-y-auto p-3 sm:p-6 space-y-6 animate-in fade-in duration-300">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
                 <div>
                   <h2 className="text-lg font-black text-slate-900">Technical Category & Service Package Manager</h2>
                   <p className="text-xs text-slate-500">Add, edit, or configure service categories and pricing for Panchthar.</p>
@@ -1265,7 +1265,7 @@ export default function AdminDashboardNewUI() {
               </div>
 
               {/* Add category form */}
-              <form onSubmit={handleCreateCategory} className="flex gap-2 max-w-md">
+              <form onSubmit={handleCreateCategory} className="flex flex-col sm:flex-row gap-2 max-w-md">
                 <input
                   type="text"
                   value={newCatName}
@@ -1296,8 +1296,8 @@ export default function AdminDashboardNewUI() {
             </div>
           ) : adminViewMode === "users" ? (
             /* 3. ALL USERS DIRECTORY MODE */
-            <div className="flex-1 overflow-y-auto p-6 space-y-6 animate-in fade-in duration-300">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+            <div className="flex-1 overflow-y-auto p-3 sm:p-6 space-y-6 animate-in fade-in duration-300">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
                 <div>
                   <h2 className="text-lg font-black text-slate-900">Users & Technicians Directory</h2>
                   <p className="text-xs text-slate-500">Overview of all registered customers, field technicians, and staff accounts.</p>
@@ -1336,8 +1336,8 @@ export default function AdminDashboardNewUI() {
             </div>
           ) : adminViewMode === "announcements" ? (
             /* 4. ANNOUNCEMENTS & PROMO BANNER EDITOR */
-            <div className="flex-1 overflow-y-auto p-6 space-y-6 animate-in fade-in duration-300">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+            <div className="flex-1 overflow-y-auto p-3 sm:p-6 space-y-6 animate-in fade-in duration-300">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
                 <div>
                   <h2 className="text-lg font-black text-slate-900">Broadcast Announcements & Offer Banner Editor</h2>
                   <p className="text-xs text-slate-500">Edit the top marquee offer banner and publish system notices to all Phidim users.</p>
@@ -1472,7 +1472,7 @@ export default function AdminDashboardNewUI() {
                         className={`flex flex-col ${isMe ? "items-end" : "items-start"}`}
                       >
                         <div
-                          className={`max-w-[78%] sm:max-w-md px-4 py-2.5 rounded-2xl shadow-sm text-xs leading-relaxed ${
+                          className={`max-w-[78%] sm:max-w-md wrap-anywhere px-4 py-2.5 rounded-2xl shadow-sm text-xs leading-relaxed ${
                             isMe
                               ? "bg-gradient-to-br from-[#0d872d]/95 to-[#096d24]/95 text-white rounded-br-none backdrop-blur-md border border-emerald-400/30 shadow-md"
                               : "bg-white/90 dark:bg-[#082215]/90 text-slate-800 dark:text-slate-100 rounded-bl-none border border-slate-200/80 dark:border-emerald-800/40 backdrop-blur-md shadow-xs"
@@ -1563,7 +1563,7 @@ export default function AdminDashboardNewUI() {
                       value={inputText}
                       onChange={(e) => setInputText(e.target.value)}
                       placeholder="Hello Start Chatting tother With Groups And Wth Friends"
-                      className="flex-1 bg-transparent text-xs sm:text-sm text-slate-800 dark:text-white placeholder-slate-400 outline-none font-medium truncate"
+                      className="min-w-0 flex-1 bg-transparent text-xs sm:text-sm text-slate-800 dark:text-white placeholder-slate-400 outline-none font-medium truncate"
                     />
 
                     {/* Microphone Voice Button */}
@@ -1613,7 +1613,7 @@ export default function AdminDashboardNewUI() {
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.9 }}
-              className="bg-white/95 dark:bg-[#071911]/95 backdrop-blur-2xl rounded-3xl p-6 max-w-md w-full shadow-2xl border border-emerald-500/30 space-y-4 relative"
+              className="bg-white/95 dark:bg-[#071911]/95 backdrop-blur-2xl rounded-3xl p-6 max-w-md w-full shadow-2xl border border-emerald-500/30 space-y-4 viewport-dialog relative"
             >
               <button
                 onClick={() => setIsOfferEditorOpen(false)}
@@ -1667,9 +1667,9 @@ export default function AdminDashboardNewUI() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white/95 dark:bg-[#071911]/95 backdrop-blur-2xl rounded-3xl p-6 max-w-md w-full shadow-2xl border border-emerald-500/30 space-y-4 relative"
+              className="bg-white/95 dark:bg-[#071911]/95 backdrop-blur-2xl rounded-3xl p-6 max-w-md w-full shadow-2xl border border-emerald-500/30 space-y-4 viewport-dialog relative"
             >
-              <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-emerald-900/40">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-emerald-900/40">
                 <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
                   <Plus size={18} className="text-emerald-600 dark:text-emerald-400" /> Create Technical Service
                 </h3>
@@ -1738,7 +1738,7 @@ export default function AdminDashboardNewUI() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white/95 dark:bg-[#071911]/95 backdrop-blur-2xl rounded-3xl p-6 max-w-xl w-full shadow-2xl border border-emerald-500/30 space-y-4 max-h-[90vh] overflow-y-auto relative"
+              className="bg-white/95 dark:bg-[#071911]/95 backdrop-blur-2xl rounded-3xl p-6 max-w-xl w-full shadow-2xl border border-emerald-500/30 space-y-4 viewport-dialog relative"
             >
               <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-emerald-900/40">
                 <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">

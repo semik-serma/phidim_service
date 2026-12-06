@@ -71,7 +71,7 @@ export function TechnicianSidebar({ activeTab, setActiveTab, collapsed, setColla
       )}
 
       <aside
-        className={`fixed top-0 left-0 z-50 h-screen bg-[#061510] dark:bg-[#040d0a] text-slate-300 border-r border-emerald-900/30 transition-all duration-300 flex flex-col ${
+        className={`fixed top-0 left-0 z-50 h-dvh max-w-full bg-[#061510] dark:bg-[#040d0a] text-slate-300 border-r border-emerald-900/30 transition-all duration-300 flex flex-col ${
           collapsed ? "w-[68px]" : "w-[245px]"
         } ${mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}
       >

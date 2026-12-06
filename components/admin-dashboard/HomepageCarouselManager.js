@@ -270,7 +270,7 @@ export function HomepageCarouselManager({ onShowToast }) {
               {isFilled ? (
                 <div className="relative h-20 w-full rounded-xl overflow-hidden group">
                   <img src={slide.image} alt={slide.title} className="h-full w-full object-cover" />
-                  <div className="absolute inset-0 bg-slate-950/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                  <div className="absolute inset-0 bg-slate-950/60 [@media(hover:hover)]:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity flex items-center justify-center gap-2">
                     <button
                       onClick={() => handleEditSlide(slide)}
                       className="p-1.5 bg-white text-slate-900 rounded-lg shadow hover:bg-emerald-50 cursor-pointer"
@@ -429,7 +429,7 @@ export function HomepageCarouselManager({ onShowToast }) {
               />
             </div>
 
-            <div className="flex items-center gap-2 pt-2">
+            <div className="flex flex-wrap items-center gap-2 pt-2">
               <button
                 type="submit"
                 disabled={isMaxReached && !editingId}
@@ -486,7 +486,7 @@ export function HomepageCarouselManager({ onShowToast }) {
             {slides.map((slide, idx) => (
               <div
                 key={slide.id}
-                className="flex items-center gap-3.5 rounded-2xl border border-slate-100 dark:border-slate-800 p-3 hover:border-emerald-500/40 transition-colors group bg-slate-50/50 dark:bg-slate-800/40"
+                className="flex flex-wrap items-center gap-3.5 rounded-2xl border border-slate-100 dark:border-slate-800 p-3 hover:border-emerald-500/40 transition-colors group bg-slate-50/50 dark:bg-slate-800/40"
               >
                 <div className="relative h-18 w-24 rounded-xl overflow-hidden shrink-0 border border-black/10">
                   <img src={slide.image} alt={slide.title} className="h-full w-full object-cover" />
@@ -546,7 +546,7 @@ export function HomepageCarouselManager({ onShowToast }) {
       {/* EMERGENCY RESET CONFIRMATION MODAL */}
       {showResetConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md animate-in fade-in">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-rose-200 dark:border-rose-900/50 shadow-2xl max-w-md w-full p-6 space-y-4">
+          <div className="viewport-dialog bg-white dark:bg-slate-900 rounded-3xl border border-rose-200 dark:border-rose-900/50 shadow-2xl max-w-md w-full p-4 sm:p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <div className="flex items-center gap-2.5 text-rose-600 dark:text-rose-400">
                 <div className="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/50">

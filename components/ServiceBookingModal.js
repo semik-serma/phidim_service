@@ -122,12 +122,12 @@ export function ServiceBookingModal({ isOpen, onClose, service, onBookingSuccess
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-[999999] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md overflow-y-auto">
+      <div className="fixed inset-0 z-[999999] flex items-center-safe justify-center p-4 bg-black/80 backdrop-blur-md overflow-y-auto">
         <motion.div
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-emerald-900/50 shadow-2xl p-6 sm:p-8 my-8 text-slate-900 dark:text-white space-y-6"
+          className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-emerald-900/50 shadow-2xl p-4 sm:p-8 text-slate-900 dark:text-white space-y-6"
         >
           {/* Close button */}
           <button

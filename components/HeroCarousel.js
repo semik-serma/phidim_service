@@ -218,11 +218,11 @@ export const HeroCarousel = ({ onExploreServices, onFiberSelect, onBookService }
       </div>
 
       {/* Main Slide Container */}
-      <div className="relative max-w-7xl mx-auto px-5 md:px-10 w-full py-8 sm:py-10 md:py-14 z-10">
+      <div className="relative max-w-7xl mx-auto px-5 md:px-16 min-[1360px]:px-10 w-full pt-8 pb-16 sm:pt-10 md:py-14 z-10">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-center">
           
           {/* Left Text Column */}
-          <div className="md:col-span-7 text-white space-y-3 sm:space-y-4 animate-in fade-in slide-in-from-left duration-500">
+          <div className="min-w-0 md:col-span-7 text-white space-y-3 sm:space-y-4 animate-in fade-in slide-in-from-left duration-500">
             <span className="inline-block text-xs md:text-sm font-extrabold tracking-widest text-cyan-200 uppercase bg-white/10 px-3 py-1 rounded-sm border border-white/20 backdrop-blur-xs">
               {active.subtitle}
             </span>
@@ -247,7 +247,7 @@ export const HeroCarousel = ({ onExploreServices, onFiberSelect, onBookService }
           </div>
 
           {/* Right Service Graphic Column */}
-          <div className="md:col-span-5 flex items-center justify-center relative">
+          <div className="min-w-0 md:col-span-5 flex items-center justify-center relative">
 
             {/* Admin Uploaded Image Banner */}
             {active.type === "admin_image" && (
@@ -538,7 +538,7 @@ export const HeroCarousel = ({ onExploreServices, onFiberSelect, onBookService }
       {/* Slide Navigation Arrows */}
       <button
         onClick={prevSlide}
-        className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/30 hover:bg-black/60 text-white flex items-center justify-center transition-all z-20 cursor-pointer backdrop-blur-sm border border-white/20 hover:scale-110"
+        className="absolute left-4 bottom-2 md:bottom-auto md:top-1/2 md:-translate-y-1/2 min-[1360px]:left-8 w-11 h-11 rounded-full bg-black/30 hover:bg-black/60 text-white flex items-center justify-center transition-all z-20 cursor-pointer backdrop-blur-sm border border-white/20 hover:scale-110"
         aria-label="Previous slide"
       >
         <ChevronLeft className="w-6 h-6" />
@@ -546,7 +546,7 @@ export const HeroCarousel = ({ onExploreServices, onFiberSelect, onBookService }
 
       <button
         onClick={nextSlide}
-        className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/30 hover:bg-black/60 text-white flex items-center justify-center transition-all z-20 cursor-pointer backdrop-blur-sm border border-white/20 hover:scale-110"
+        className="absolute right-4 bottom-2 md:bottom-auto md:top-1/2 md:-translate-y-1/2 min-[1360px]:right-8 w-11 h-11 rounded-full bg-black/30 hover:bg-black/60 text-white flex items-center justify-center transition-all z-20 cursor-pointer backdrop-blur-sm border border-white/20 hover:scale-110"
         aria-label="Next slide"
       >
         <ChevronRight className="w-6 h-6" />

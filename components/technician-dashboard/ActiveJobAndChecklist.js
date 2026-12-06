@@ -222,8 +222,8 @@ export function ActiveJobAndChecklist({
               Ask customer <strong>{activeJob.customerName}</strong> for the 4-digit start PIN provided in their app booking receipt.
             </p>
 
-            <div className="flex items-center gap-3">
-              <div className="flex gap-2 flex-1 max-w-[200px]">
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="grid w-full max-w-48 grid-cols-4 gap-2">
                 {otpDigits.map((digit, idx) => (
                   <input
                     key={idx}
@@ -237,7 +237,7 @@ export function ActiveJobAndChecklist({
                       setOtpDigits(next);
                     }}
                     disabled={isOtpVerified}
-                    className="w-10 h-11 text-center font-mono font-black text-lg rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-emerald-800 text-slate-900 dark:text-white shadow-inner focus:ring-2 focus:ring-emerald-500 outline-none"
+                    className="w-full min-w-0 h-11 text-center font-mono font-black text-lg rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-emerald-800 text-slate-900 dark:text-white shadow-inner focus:ring-2 focus:ring-emerald-500 outline-none"
                   />
                 ))}
               </div>

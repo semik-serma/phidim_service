@@ -18,8 +18,8 @@ export function MobileTechnicianBottomNav({ activeTab, setActiveTab }) {
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white/90 dark:bg-[#061510]/90 backdrop-blur-xl border-t border-slate-200 dark:border-emerald-900/40 px-3 py-2 lg:hidden shadow-2xl">
-      <div className="flex items-center justify-around">
+    <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white/90 dark:bg-[#061510]/90 backdrop-blur-xl border-t border-slate-200 dark:border-emerald-900/40 px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] lg:hidden shadow-2xl">
+      <div className="grid grid-cols-5">
         {items.map((item) => {
           const isActive = activeTab === item.id;
           const Icon = item.icon;
@@ -28,7 +28,7 @@ export function MobileTechnicianBottomNav({ activeTab, setActiveTab }) {
             <button
               key={item.id}
               onClick={() => setActiveTab(item.id)}
-              className={`relative flex flex-col items-center gap-1 py-1 px-3 rounded-2xl transition-all ${
+              className={`relative flex flex-col items-center justify-center gap-1 min-h-11 px-0.5 text-center rounded-2xl transition-all ${
                 isActive
                   ? "text-emerald-600 dark:text-emerald-400 font-extrabold"
                   : "text-slate-400 hover:text-slate-600"
