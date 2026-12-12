@@ -1,23 +1,21 @@
-const BACKEND_URL =
-  process.env.BACKEND_API_URL ||
-  process.env.NEXT_PUBLIC_BACKEND_URL ||
-  "https://service.phidimservice.com.np";
-
+import { getBackendBase, getSocketBackendBase } from "./lib/backendConfig.js";
 
 const nextConfig = {
   reactStrictMode: true,
   skipTrailingSlashRedirect: true,
   async rewrites() {
+    const backend = getBackendBase();
+    const socketBackend = getSocketBackendBase();
     return {
-      afterFiles: [{
+      afterFiles: socketBackend ? [{
         source: "/api/realtime/:path*",
-        destination: `${process.env.SOCKET_BACKEND_URL || process.env.NEXT_PUBLIC_SOCKET_URL || BACKEND_URL}/socket.io/:path*`,
-      }],
+        destination: `${socketBackend}/socket.io/:path*`,
+      }] : [],
       // Catch-all API route handlers must run before the legacy upstream rewrite.
-      fallback: [{
+      fallback: backend ? [{
         source: "/api/:path*",
-        destination: `${BACKEND_URL}/api/:path*`,
-      }],
+        destination: `${backend}/api/:path*`,
+      }] : [],
     };
   },
 };

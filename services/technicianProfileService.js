@@ -1,7 +1,7 @@
 import { djangoFetch } from "../lib/djangoClient.js";
+import { DJANGO_PUBLIC_URL as API_BASE } from "../lib/djangoApi.js";
 import { readToken } from "./bookingService.js";
 
-const API_BASE = (process.env.NEXT_PUBLIC_DJANGO_API_URL || "http://localhost:8000").replace(/\/+$/, "");
 export const VERIFICATION_FIELDS = ["nagarita_front", "nagarita_back", "certificate"];
 
 async function checkResponse(response, fallback) {

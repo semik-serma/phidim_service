@@ -1,5 +1,5 @@
-import { djangoFetch } from "../lib/djangoClient.js";
-const API_BASE = (process.env.NEXT_PUBLIC_DJANGO_API_URL || "http://localhost:8000").replace(/\/+$/, "");
+import { djangoFetch, resolveDjangoPage } from "../lib/djangoClient.js";
+import { DJANGO_PUBLIC_URL as API_BASE } from "../lib/djangoApi.js";
 
 export function readToken() {
   if (typeof document === "undefined") return "";
@@ -35,7 +35,7 @@ export async function fetchBookings({ token = readToken(), baseUrl = API_BASE, f
     bookings.push(...rows);
     const next = !Array.isArray(data) && data.next;
     if (next != null && next !== false && typeof next !== "string") throw new Error("Invalid booking pagination.");
-    url = next ? new URL(next, url) : null;
+    url = next ? resolveDjangoPage(next, url, baseUrl) : null;
   }
   return bookings;
 }
@@ -88,7 +88,7 @@ export async function fetchBookingServices({ token = readToken(), baseUrl = API_
     page.forEach(row => rows.set(row.id, row));
     const next = !Array.isArray(data) && data.next;
     if (next != null && next !== false && typeof next !== "string") throw new Error("Invalid services pagination.");
-    url = next ? new URL(next, url) : null;
+    url = next ? resolveDjangoPage(next, url, baseUrl) : null;
   }
   return [...rows.values()];
 }
@@ -124,7 +124,7 @@ export async function fetchTechnicians({ baseUrl = API_BASE, fetchImpl = djangoF
     const page = Array.isArray(data) ? data : data?.results;
     if (!Array.isArray(page)) throw new Error("Invalid technician response.");
     rows.push(...page);
-    url = !Array.isArray(data) && data.next ? new URL(data.next, url) : null;
+    url = !Array.isArray(data) && data.next ? resolveDjangoPage(data.next, url, baseUrl) : null;
   }
   return rows.filter(row => Number.isInteger(row?.id) && row.id > 0 && row.profile).map(row => ({
     id: row.id,

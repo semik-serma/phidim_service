@@ -1,4 +1,5 @@
-import { djangoFetch, djangoBrowserUrl } from "../lib/djangoClient.js";
+import { djangoFetch, djangoBrowserUrl, resolveDjangoPage } from "../lib/djangoClient.js";
+import { DJANGO_PUBLIC_URL as DJANGO_API_BASE_URL } from "../lib/djangoApi.js";
 /**
  * Django API Comment Service for Phidim Service
  * Connects Next.js comment section with Django REST Framework backend
@@ -6,8 +7,7 @@ import { djangoFetch, djangoBrowserUrl } from "../lib/djangoClient.js";
 
 import { triggerBackendWarning, BACKEND_READY } from "../lib/backendWarning.js";
 
-export const DJANGO_API_BASE_URL =
-  (process.env.NEXT_PUBLIC_DJANGO_API_URL || "http://localhost:8000").replace(/\/+$/, "");
+export { DJANGO_API_BASE_URL };
 
 function formatRelativeTime(dateString) {
   if (!dateString) return "Just now";
@@ -103,7 +103,7 @@ export async function fetchDjangoComments(articleId, { signal, token = readAcces
     const page = Array.isArray(data) ? data : data?.results;
     if (!Array.isArray(page)) throw new Error("Invalid comments response");
     comments.push(...page.filter(c => c && (c.article == null || String(c.article?.id ?? c.article) === String(articleId))));
-    const next = !Array.isArray(data) && data.next ? new URL(data.next, url) : null;
+    const next = !Array.isArray(data) && data.next ? resolveDjangoPage(data.next, url, base) : null;
     if (next && next.origin !== base.origin) throw new Error("Unexpected comments pagination origin");
     if (next) next.searchParams.set("article", String(articleId));
     url = next;

@@ -1,6 +1,6 @@
-import { djangoFetch, djangoBrowserUrl } from "../lib/djangoClient.js";
+import { djangoFetch, djangoBrowserUrl, resolveDjangoPage } from "../lib/djangoClient.js";
+import { DJANGO_PUBLIC_URL as API_BASE } from "../lib/djangoApi.js";
 import { readToken } from "./bookingService.js";
-const API_BASE = (process.env.NEXT_PUBLIC_DJANGO_API_URL || "http://localhost:8000").replace(/\/+$/, "");
 
 function normalizeTechnician(row, baseUrl) {
   const profile = row.profile;
@@ -64,7 +64,7 @@ export async function searchTechnicians(
       const technician = normalizeTechnician(row, base);
       technicians.set(technician.id, technician);
     }
-    url = !Array.isArray(data) && data.next ? new URL(data.next, url) : null;
+    url = !Array.isArray(data) && data.next ? resolveDjangoPage(data.next, url, baseUrl) : null;
   }
   return [...technicians.values()];
 }

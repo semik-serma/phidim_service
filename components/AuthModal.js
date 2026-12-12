@@ -4,7 +4,7 @@ import { useAuth } from "@/context/AuthContext";
 import { triggerBackendWarning, BACKEND_READY } from "@/lib/backendWarning";
 
 export const AuthModal = ({ isOpen, onClose }) => {
-  const { login, register, loginWithGoogle } = useAuth();
+  const { login, loginWithGoogle } = useAuth();
   const [mode, setMode] = useState("LOGIN");
   const [role, setRole] = useState("USER"); // 'USER' | 'ADMIN'
   const [showAdminMenu, setShowAdminMenu] = useState(false);
@@ -27,7 +27,8 @@ export const AuthModal = ({ isOpen, onClose }) => {
     } else if (mode === "LOGIN") {
       await login({ emailOrPhone, password, role: "USER" });
     } else {
-      await register({ name: "Customer User", email: emailOrPhone, phone: emailOrPhone, password, role: "USER" });
+      window.location.assign("/register");
+      return;
     }
     onClose();
   };

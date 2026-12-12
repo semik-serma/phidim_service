@@ -4,7 +4,7 @@ import { useAuth } from "@/context/AuthContext";
 import { triggerBackendWarning, BACKEND_READY } from "@/lib/backendWarning";
 
 export const TechnicianModal = ({ isOpen, onClose }) => {
-  const { login, register } = useAuth();
+  const { login } = useAuth();
   const [mode, setMode] = useState("LOGIN");
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [techIdOrPhone, setTechIdOrPhone] = useState("");
@@ -25,16 +25,8 @@ export const TechnicianModal = ({ isOpen, onClose }) => {
       if (mode === "LOGIN") {
         await login({ emailOrPhone: techIdOrPhone, password, role: "TECHNICIAN" });
       } else {
-        const cleanEmail = techIdOrPhone.includes("@")
-          ? techIdOrPhone
-          : `${techIdOrPhone.toLowerCase().replace(/[^a-z0-9]/g, "")}@phidim.np`;
-        await register({
-          name: fullName || "Field Technician",
-          email: cleanEmail,
-          phone: techIdOrPhone,
-          password,
-          role: "TECHNICIAN",
-        });
+        window.location.assign("/register");
+        return;
       }
       setIsLoggedIn(true);
       if (typeof window !== "undefined") {

@@ -1,5 +1,5 @@
-import { djangoFetch, djangoBrowserUrl } from "../lib/djangoClient.js";
-const DJANGO_API_BASE_URL = (process.env.NEXT_PUBLIC_DJANGO_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
+import { djangoFetch, djangoBrowserUrl, resolveDjangoPage } from "../lib/djangoClient.js";
+import { DJANGO_PUBLIC_URL as DJANGO_API_BASE_URL } from "../lib/djangoApi.js";
 
 function readAccessToken() {
   if (typeof document === "undefined") return "";
@@ -61,7 +61,7 @@ export async function fetchNewestDjangoArticle({ signal, fetchImpl = djangoFetch
     const page = Array.isArray(data) ? data : data?.results;
     if (!Array.isArray(page)) throw new Error("Invalid articles response");
     articles.push(...page);
-    const next = !Array.isArray(data) && data.next ? new URL(data.next, url) : null;
+    const next = !Array.isArray(data) && data.next ? resolveDjangoPage(data.next, url, baseUrl) : null;
     if (next && next.origin !== new URL(baseUrl).origin) throw new Error("Unexpected articles pagination origin");
     url = next?.href || null;
   }

@@ -1,6 +1,6 @@
-import { djangoFetch, djangoBrowserUrl } from "../lib/djangoClient.js";
+import { djangoFetch, djangoBrowserUrl, resolveDjangoPage } from "../lib/djangoClient.js";
+import { DJANGO_PUBLIC_URL as BASE_URL } from "../lib/djangoApi.js";
 
-const BASE_URL = (process.env.NEXT_PUBLIC_DJANGO_API_URL || "http://localhost:8000").replace(/\/+$/, "");
 const IMAGE_FIELDS = ["first_image", "second_image", "third_image"];
 
 function accessToken() {
@@ -40,7 +40,7 @@ export async function fetchHeroBanners({ fetchImpl = djangoFetch, baseUrl = BASE
     const page = Array.isArray(data) ? data : data?.results;
     if (!Array.isArray(page)) throw new Error("Invalid hero banner response.");
     banners.push(...page);
-    const next = !Array.isArray(data) && data.next ? new URL(data.next, url) : null;
+    const next = !Array.isArray(data) && data.next ? resolveDjangoPage(data.next, url, baseUrl) : null;
     if (next && next.origin !== new URL(baseUrl).origin) throw new Error("Unexpected hero banner pagination origin.");
     url = next?.href || null;
   }

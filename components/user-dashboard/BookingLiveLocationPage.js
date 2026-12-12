@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { DJANGO_WEBSOCKET_URL } from "@/lib/backendConfig";
 
 // Load Leaflet only in the browser
 const TechnicianMap = dynamic(
@@ -77,13 +78,10 @@ export default function BookingLiveLocationPage({ bookingId }) {
         }
 
         // WebSocket URL
-        const url = new URL(
-          process.env.NEXT_PUBLIC_DJANGO_API_URL ||
-            "http://localhost:8000"
-        );
+        const url = new URL(DJANGO_WEBSOCKET_URL);
 
         url.protocol =
-          url.protocol === "https:" ? "wss:" : "ws:";
+          ["https:", "wss:"].includes(url.protocol) ? "wss:" : "ws:";
 
         url.pathname = `/ws/share-location/${bookingId}/`;
 

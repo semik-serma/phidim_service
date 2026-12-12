@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { User, UserPlus, Mail, Phone, Lock, Eye, EyeOff, ArrowRight, ShieldCheck, ArrowLeft, CheckCircle2, Wrench, AlertCircle, LifeBuoy } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { User, UserPlus, Mail, Phone, MapPin, Lock, Eye, EyeOff, ArrowRight, ShieldCheck, ArrowLeft, CheckCircle2, Wrench, AlertCircle, LifeBuoy } from 'lucide-react';
 import { BrandPanel } from '@/components/login/BrandPanel';
 import { FloatingField } from '@/components/login/FloatingField';
 import { toast } from '@/components/ui/toast';
@@ -10,15 +11,16 @@ import { useAuth } from '@/context/AuthContext';
 import { triggerBackendWarning, BACKEND_READY } from '@/lib/backendWarning';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PHONE_RE = /^[+]?[\d\s-]{7,15}$/;
+const PHONE_RE = /^(?:\+977|977)?(\d{10})$/;
 const ROLES = [
   { value: 'USER', label: 'Customer', description: 'Book local services', icon: User },
   { value: 'TECHNICIAN', label: 'Technician', description: 'Put your skills to work', icon: Wrench },
 ];
 
 export default function RegisterPage() {
+  const router = useRouter();
   const { register, loginWithGoogle, isLoading: authLoading } = useAuth();
-  const [formData, setFormData] = useState({ fullName: '', email: '', phoneNumber: '', password: '', confirmPassword: '', role: 'USER', agreeTerms: false });
+  const [formData, setFormData] = useState({ firstName: '', lastName: '', email: '', phoneNumber: '', address: '', password: '', confirmPassword: '', role: 'USER', agreeTerms: false });
   const [fieldErrors, setFieldErrors] = useState({});
   const [serverError, setServerError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -27,7 +29,9 @@ export default function RegisterPage() {
   const [googleLoading, setGoogleLoading] = useState(false);
   const busy = isLoading || googleLoading || authLoading;
   const isTechnician = formData.role === 'TECHNICIAN';
-  const passwordLongEnough = formData.password.length >= 8 && formData.password.length <= 100;
+  const phoneNumber = formData.phoneNumber.replace(/[\s-]/g, '').match(PHONE_RE)?.[1];
+  const addressLength = formData.address.trim().length;
+  const passwordLongEnough = formData.password.length >= 8 && formData.password.length <= 20;
   const passwordsMatch = !!formData.confirmPassword && formData.password === formData.confirmPassword;
 
   const handleChange = (e) => {
@@ -38,10 +42,12 @@ export default function RegisterPage() {
 
   const validate = () => {
     const errors = {};
-    if (formData.fullName.trim().length < 3) errors.fullName = 'Enter your full name (at least 3 characters).';
+    if (formData.firstName.trim().length < 3) errors.firstName = 'Enter at least 3 characters for your first name.';
+    if (formData.lastName.trim().length < 3) errors.lastName = 'Enter at least 3 characters for your last name.';
     if (!EMAIL_RE.test(formData.email.trim())) errors.email = 'Please enter a valid email address.';
-    if (!PHONE_RE.test(formData.phoneNumber.trim())) errors.phoneNumber = 'Please enter a valid phone number.';
-    if (!passwordLongEnough) errors.password = 'Use a password between 8 and 100 characters.';
+    if (!phoneNumber) errors.phoneNumber = 'Enter a 10-digit phone number.';
+    if (addressLength < 10 || addressLength > 50) errors.address = 'Enter an address between 10 and 50 characters.';
+    if (!passwordLongEnough) errors.password = 'Use a password between 8 and 20 characters.';
     if (!passwordsMatch) errors.confirmPassword = 'Please enter the same password again.';
     if (!formData.agreeTerms) errors.agreeTerms = 'Please agree to the Terms of Service & Privacy Policy.';
     setFieldErrors(errors);
@@ -62,10 +68,21 @@ export default function RegisterPage() {
     setIsLoading(true);
     try {
       const account = await register({
-        name: formData.fullName.trim(), email: formData.email.trim().toLowerCase(),
-        phone: formData.phoneNumber.trim(), password: formData.password, role: formData.role,
+        first_name: formData.firstName.trim(),
+        last_name: formData.lastName.trim(),
+        email: formData.email.trim().toLowerCase(),
+        phone_number: phoneNumber,
+        address: formData.address.trim(),
+        password: formData.password,
+        confirm_password: formData.confirmPassword,
+        role: isTechnician ? 't' : 'c',
       });
-      toast.success(`Account created successfully for ${account.name}! Redirecting...`);
+      if (account) {
+        toast.success('Account created successfully. Redirecting...');
+      } else {
+        toast.success('Account created. Sign in to continue.');
+        router.replace('/login');
+      }
     } catch (err) {
       const message = err?.message || 'Registration failed. Please try again.';
       setServerError(message);
@@ -144,11 +161,15 @@ export default function RegisterPage() {
 
           {serverError && <div role="alert" className="flex items-start gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-700"><AlertCircle className="h-4 w-4 shrink-0" />{serverError}</div>}
           <form onSubmit={handleSubmit} noValidate className="space-y-3.5" aria-label="Create account">
-            <FloatingField id="register-fullName" name="fullName" label="Full name" icon={User} autoComplete="name" value={formData.fullName} onChange={handleChange} error={fieldErrors.fullName} valid={formData.fullName.trim().length >= 3} disabled={busy} />
+            <div className="grid gap-3.5 sm:grid-cols-2">
+              <FloatingField id="register-firstName" name="firstName" label="First name" icon={User} autoComplete="given-name" value={formData.firstName} onChange={handleChange} error={fieldErrors.firstName} valid={formData.firstName.trim().length >= 3} disabled={busy} />
+              <FloatingField id="register-lastName" name="lastName" label="Last name" icon={User} autoComplete="family-name" value={formData.lastName} onChange={handleChange} error={fieldErrors.lastName} valid={formData.lastName.trim().length >= 3} disabled={busy} />
+            </div>
             <FloatingField id="register-email" name="email" label="Email address" type="email" icon={Mail} autoComplete="email" value={formData.email} onChange={handleChange} error={fieldErrors.email} valid={EMAIL_RE.test(formData.email.trim())} disabled={busy} />
-            <FloatingField id="register-phoneNumber" name="phoneNumber" label="Phone number" type="tel" inputMode="tel" icon={Phone} autoComplete="tel" value={formData.phoneNumber} onChange={handleChange} error={fieldErrors.phoneNumber} valid={PHONE_RE.test(formData.phoneNumber.trim())} disabled={busy} />
+            <FloatingField id="register-phoneNumber" name="phoneNumber" label="Phone number" type="tel" inputMode="tel" icon={Phone} autoComplete="tel" value={formData.phoneNumber} onChange={handleChange} error={fieldErrors.phoneNumber} valid={!!phoneNumber} disabled={busy} />
+            <FloatingField id="register-address" name="address" label="Address" icon={MapPin} autoComplete="street-address" value={formData.address} onChange={handleChange} error={fieldErrors.address} valid={addressLength >= 10 && addressLength <= 50} disabled={busy} />
             <FloatingField id="register-password" name="password" label="Password" type={showPassword ? 'text' : 'password'} icon={Lock} autoComplete="new-password" value={formData.password} onChange={handleChange} error={fieldErrors.password} disabled={busy} right={visibilityButton(showPassword, setShowPassword, 'password')} />
-            <p className={`flex items-center gap-1.5 px-1 text-[11px] ${passwordLongEnough ? 'text-emerald-600' : 'text-slate-500'}`}><CheckCircle2 className="h-3.5 w-3.5 shrink-0" />Use 8–100 characters for your password</p>
+            <p className={`flex items-center gap-1.5 px-1 text-[11px] ${passwordLongEnough ? 'text-emerald-600' : 'text-slate-500'}`}><CheckCircle2 className="h-3.5 w-3.5 shrink-0" />Use 8–20 characters for your password</p>
             <FloatingField id="register-confirmPassword" name="confirmPassword" label="Confirm password" type={showConfirmPassword ? 'text' : 'password'} icon={Lock} autoComplete="new-password" value={formData.confirmPassword} onChange={handleChange} error={fieldErrors.confirmPassword} disabled={busy} right={visibilityButton(showConfirmPassword, setShowConfirmPassword, 'confirm password')} />
             {passwordsMatch && <p role="status" className="flex items-center gap-1.5 px-1 text-[11px] text-emerald-600"><CheckCircle2 className="h-3.5 w-3.5" />Passwords match</p>}
             <div className="pt-1">

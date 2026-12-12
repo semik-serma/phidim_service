@@ -276,37 +276,32 @@ export function AuthProvider({ children }) {
         triggerBackendWarning();
         return;
       }
-      try {
-        const res = await fetchWithFailover("/api/auth/register", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(data),
-          timeout: 8000,
-        });
-
-        const resData = await res.json();
-        if (!res.ok) {
-          const err = new Error(resData.error || resData.message || `Registration failed (${res.status})`);
-          err.status = res.status;
-          throw err;
-        }
-
-        const token = resData.access || resData.accessToken || resData.token || "";
-        if (!token) throw new Error("Registration did not provide an access token. Please sign in.");
-        if (typeof window !== "undefined" && token) {
-          document.cookie = `phidim_access_token=${token}; path=/; max-age=2592000; SameSite=Lax`;
-          document.cookie = `phidim_jwt_token=${token}; path=/; max-age=2592000; SameSite=Lax`;
-        }
-
-        const newAccount = await refreshSession();
-        if (!newAccount) throw new Error("Registration did not provide a verified Django session. Please sign in.");
-        if (typeof window !== "undefined" && newAccount?.dashboardPath) {
-          window.location.href = newAccount.dashboardPath;
-        }
-        return newAccount;
-      } catch (error) {
+      const res = await fetch("/api/django/user/register/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(data),
+        signal: AbortSignal.timeout(30000),
+      });
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const message = result?.detail || result?.error || result?.message
+          || Object.values(result || {}).find(Array.isArray)?.[0];
+        const error = new Error(typeof message === "string" ? message : `Registration failed (${res.status})`);
+        error.status = res.status;
         throw error;
       }
+
+      const token = result?.access || result?.accessToken || result?.token;
+      if (typeof token !== "string" || !token) return null;
+      if (typeof window !== "undefined") {
+        document.cookie = `phidim_access_token=${encodeURIComponent(token)}; path=/; max-age=2592000; SameSite=Lax`;
+        document.cookie = `phidim_jwt_token=${encodeURIComponent(token)}; path=/; max-age=2592000; SameSite=Lax`;
+      }
+      const account = await refreshSession();
+      if (typeof window !== "undefined" && account?.dashboardPath) {
+        window.location.href = account.dashboardPath;
+      }
+      return account;
     },
     [refreshSession]
   );

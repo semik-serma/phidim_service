@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Search, RefreshCw, BriefcaseBusiness, X, Check, Loader2, Share2, MessageSquare } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { DJANGO_WEBSOCKET_URL } from "@/lib/backendConfig";
 import { fetchBookings, updateTechnicianBooking } from "@/services/bookingService";
 
 function personName(person, fallback) {
@@ -81,8 +82,8 @@ export function TechnicianBookings() {
         setConnectionStatus("location-error");
         return;
       }
-      const url = new URL(process.env.NEXT_PUBLIC_DJANGO_API_URL || "http://localhost:8000");
-      url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
+      const url = new URL(DJANGO_WEBSOCKET_URL);
+      url.protocol = ["https:", "wss:"].includes(url.protocol) ? "wss:" : "ws:";
       url.pathname = `/ws/share-location/${shareBooking.id}/`;
       url.search = new URLSearchParams({ token }).toString();
       url.hash = "";

@@ -4,12 +4,11 @@ Password login uses `/api/auth/login` on the frontend origin. Next.js sends the
 request to Django's `/login/` endpoint from the development computer. This works
 with both `http://localhost:3000` and the HTTPS URL for forwarded port 3000.
 
-1. Keep Django running on port 8000 on the development computer.
-2. Set `DJANGO_API_URL=http://127.0.0.1:8000` in `.env.local` (or use the existing
-   `NEXT_PUBLIC_DJANGO_API_URL` fallback). Login and session verification must use
-   the same Django backend.
-3. Restart `npm run dev` after changing environment variables.
-4. Forward port 3000 and open its HTTPS URL. Port 8000 does not need forwarding
+1. Set `NEXT_PUBLIC_DJANGO_API_URL` to the hosted Django origin. Set
+   `DJANGO_API_URL` if Next.js needs a different server-side address.
+   `DJANGO_LOCAL_API_URL` enables an optional development fallback.
+2. Restart `npm run dev` after changing environment variables.
+3. Forward port 3000 and open its HTTPS URL. Port 8000 does not need forwarding
    for password login, and Django does not need to allow the tunnel origin via
    CORS for this server-to-server request.
 
@@ -21,10 +20,12 @@ categories and announcements) use `/api/django/*`. Backend images from Django
 use that proxy as well. Pagination URLs are validated by the service and then
 sent through the proxy.
 
-Legacy chat/admin requests use `/api/backend/api/*`. Set `BACKEND_API_URL` to
-select a backend explicitly. Otherwise Next.js checks local port 5000 before
-using `NEXT_PUBLIC_BACKEND_URL` or the default hosted backend. Requests are not
-retried on another backend after a mutation is sent.
+Registration uses the same-origin `/api/django/user/register/` proxy. Next.js
+forwards it to Django's `/user/register/` endpoint.
+
+Legacy chat/admin requests use `/api/backend/api/*`. They default to the
+configured Django origin. Set `BACKEND_API_URL` or `NEXT_PUBLIC_BACKEND_URL`
+when running those endpoints on a separate backend.
 
 Weather uses `/api/weather`. Socket.IO uses `/api/realtime` with HTTP polling;
 set `SOCKET_BACKEND_URL` to its upstream and restart Next.js after changing it.

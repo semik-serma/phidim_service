@@ -23,6 +23,7 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { playMessageChime } from "@/lib/chatStore";
 import { djangoBrowserUrl } from "@/lib/djangoClient";
+import { DJANGO_WEBSOCKET_URL } from "@/lib/backendConfig";
 import { DemoVideoCallButton } from "@/components/calls/DemoVideoCall";
 
 const IMAGE_FILE_EXTENSIONS = new Set(["avif", "bmp", "gif", "jfif", "jpeg", "jpg", "png", "svg", "webp"]);
@@ -290,8 +291,7 @@ export function BookingChatModal({ booking, onClose }) {
 
   // Build WebSocket URL according to route: ws/chat/<int:booking_id>/
   const buildWebSocketUrl = useCallback(() => {
-    const base = process.env.NEXT_PUBLIC_DJANGO_WS_URL || process.env.NEXT_PUBLIC_DJANGO_API_URL || "http://localhost:8000";
-    const url = new URL(base);
+    const url = new URL(DJANGO_WEBSOCKET_URL);
     if (!["http:", "https:", "ws:", "wss:"].includes(url.protocol)) {
       throw new Error("Chat server address is invalid.");
     }

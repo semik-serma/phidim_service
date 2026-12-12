@@ -11,11 +11,10 @@ Verification must return HTTP 200. The token must also contain
 | `t`, `technician` | Technician |
 | `a`, `admin` | User, technician, admin |
 
-Set `DJANGO_API_URL` in the frontend server environment to configure the
-verification backend. It falls back to `NEXT_PUBLIC_DJANGO_API_URL`, then
-`http://localhost:8000`. Browser login uses `NEXT_PUBLIC_DJANGO_API_URL`.
-Restart Next.js after changing environment variables. Production must use a
-Django URL reachable from the Next.js server; `localhost` refers to that server.
+Password login and token verification use `DJANGO_API_URL` or
+`NEXT_PUBLIC_DJANGO_API_URL`. Set `DJANGO_LOCAL_API_URL` to enable a development
+fallback if the primary backend is unavailable. Restart Next.js after changing
+environment variables.
 
 `GET /api/auth/session` is handled locally by Next.js and returns the sanitized
 verified user and access-token expiry. Browser profile cookies, localStorage,
