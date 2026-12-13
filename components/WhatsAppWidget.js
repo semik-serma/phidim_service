@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { MessageCircle, X, Send, Bot, ExternalLink } from "lucide-react";
+import { MessageCircle, X, Send, Bot, ExternalLink, Smartphone, Zap, Camera } from "lucide-react";
 export const WhatsAppWidget = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([
@@ -29,12 +29,12 @@ export const WhatsAppWidget = () => {
       {
     /* Interactive Chat Box */
   }
-      {isOpen && <div className="mb-3 w-80 sm:w-96 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-5rem)] bg-white rounded-2xl shadow-2xl border border-gray-200 overflow-y-auto flex flex-col animate-in fade-in slide-in-from-bottom-4 duration-200">
+      {isOpen && <div className="mb-3 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-gray-200 overflow-hidden flex flex-col animate-in fade-in slide-in-from-bottom-4 duration-200">
           
           {
     /* Header */
   }
-          <div className="bg-[#0f766e] text-white p-3.5 flex shrink-0 items-center justify-between gap-2">
+          <div className="bg-[#0f766e] text-white p-3.5 flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-full bg-teal-800 flex items-center justify-center border border-teal-500">
                 <Bot className="w-5 h-5 text-teal-200" />
@@ -58,8 +58,8 @@ export const WhatsAppWidget = () => {
           {
     /* Quick Direct WhatsApp Button Banner */
   }
-          <div className="p-2.5 bg-teal-50 border-b border-teal-100 flex shrink-0 flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="text-teal-900 font-bold">📲 Direct WhatsApp:</span>
+          <div className="p-2.5 bg-teal-50 border-b border-teal-100 flex items-center justify-between gap-2 text-xs">
+            <span className="text-teal-900 font-bold"><Smartphone aria-hidden="true" className="inline-block w-[1em] h-[1em] align-[-0.125em]" /> Direct WhatsApp:</span>
             <button
     onClick={() => openWhatsApp()}
     className="bg-green-600 hover:bg-green-700 text-white font-extrabold px-3 py-1 rounded-lg text-[11px] flex items-center gap-1 cursor-pointer transition-colors"
@@ -72,7 +72,7 @@ export const WhatsAppWidget = () => {
           {
     /* Messages Body */
   }
-          <div className="p-3.5 h-56 min-h-16 overflow-y-auto space-y-3 bg-slate-50 text-xs">
+          <div className="p-3.5 h-56 overflow-y-auto space-y-3 bg-slate-50 text-xs">
             {messages.map((m, idx) => <div
     key={idx}
     className={`flex gap-2 ${m.sender === "user" ? "justify-end" : "justify-start"}`}
@@ -81,7 +81,7 @@ export const WhatsAppWidget = () => {
                     PB
                   </div>}
                 <div
-    className={`p-2.5 rounded-xl max-w-[80%] wrap-anywhere leading-relaxed ${m.sender === "user" ? "bg-teal-700 text-white rounded-tr-none" : "bg-white text-gray-800 border border-gray-200 shadow-2xs rounded-tl-none"}`}
+    className={`p-2.5 rounded-xl max-w-[80%] leading-relaxed ${m.sender === "user" ? "bg-teal-700 text-white rounded-tr-none" : "bg-white text-gray-800 border border-gray-200 shadow-2xs rounded-tl-none"}`}
   >
                   {m.text}
                 </div>
@@ -97,13 +97,13 @@ export const WhatsAppWidget = () => {
     onClick={() => openWhatsApp("Hello Phidim Service! I need Electrical Repair / Wiring.")}
     className="p-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 rounded-lg font-bold text-left transition-colors cursor-pointer border border-amber-200 truncate"
   >
-                ⚡ Electrical Service
+                <Zap aria-hidden="true" className="inline-block w-[1em] h-[1em] align-[-0.125em]" /> Electrical Service
               </button>
               <button
     onClick={() => openWhatsApp("Hello Phidim Service! I need CCTV Camera installation.")}
     className="p-1.5 bg-blue-50 hover:bg-blue-100 text-blue-900 rounded-lg font-bold text-left transition-colors cursor-pointer border border-blue-200 truncate"
   >
-                📹 CCTV Camera
+                <Camera aria-hidden="true" className="inline-block w-[1em] h-[1em] align-[-0.125em]" /> CCTV Camera
               </button>
             </div>
 
@@ -113,7 +113,7 @@ export const WhatsAppWidget = () => {
     placeholder="Type your message for WhatsApp..."
     value={inputText}
     onChange={(e) => setInputText(e.target.value)}
-    className="flex-1 min-w-0 px-3 py-2 text-xs border border-gray-300 rounded-xl focus:outline-hidden focus:border-teal-600"
+    className="flex-1 px-3 py-2 text-xs border border-gray-300 rounded-xl focus:outline-hidden focus:border-teal-600"
   />
               <button
     type="submit"
@@ -132,7 +132,7 @@ export const WhatsAppWidget = () => {
   }
       <button
     onClick={() => openWhatsApp()}
-    className="bg-[#2a9d8f] hover:bg-[#218377] text-white font-bold py-2.5 px-4 rounded-full shadow-2xl flex items-center gap-2.5 transition-all duration-200 transform hover:scale-105 border border-white/20 cursor-pointer"
+    className="bg-[#76C457] hover:bg-[#218377] text-white font-bold py-2.5 px-4 rounded-full shadow-2xl flex items-center gap-2.5 transition-all duration-200 transform hover:scale-105 border border-white/20 cursor-pointer"
     title="Open WhatsApp Help (+977 986-2772457)"
   >
         <MessageCircle className="w-5 h-5 fill-current" />

@@ -19,7 +19,15 @@ import {
   Sparkles,
   Heart,
   Check,
-  PhoneCall
+  PhoneCall,
+  Cable,
+  Settings,
+  Network,
+  Home,
+  ClipboardList,
+  Handshake,
+  BookOpen,
+  HandHeart
 } from "lucide-react";
 export const AboutModal = ({ isOpen, onClose }) => {
   const [activeTab, setActiveTab] = useState("ALL");
@@ -82,18 +90,18 @@ export const AboutModal = ({ isOpen, onClose }) => {
     "Plumbing Trouble Shooting"
   ];
   const technicalEquipmentList = [
-    "⚡ Digital Insulation & Earth Testers",
-    "📹 IP & HD CCTV Cable Analyzers",
-    "💻 Hardware Diagnostic & OS Workbenches",
-    "📡 Fusion Splicers & Optical Power Meters",
-    "❄️ High-Pressure Jet Wash Pumps",
-    "🔌 Certified R32 / R410A Refrigerant Gauges",
-    "⚙️ Multi-Meter Circuit Probes",
-    "🚰 Hydrostatic Pipe Pressure Testers",
-    "🛡️ Genuine Certified Replacement Parts",
-    "🌐 Managed Switch & Router Terminals",
-    "🔩 Heavy Duty Copper Flaring Tools",
-    "🏠 On-Site Technician Emergency Kits"
+    { text: "Digital Insulation & Earth Testers", icon: Zap },
+    { text: "IP & HD CCTV Cable Analyzers", icon: Camera },
+    { text: "Hardware Diagnostic & OS Workbenches", icon: Monitor },
+    { text: "Fusion Splicers & Optical Power Meters", icon: Wifi },
+    { text: "High-Pressure Jet Wash Pumps", icon: Wind },
+    { text: "Certified R32 / R410A Refrigerant Gauges", icon: Cable },
+    { text: "Multi-Meter Circuit Probes", icon: Settings },
+    { text: "Hydrostatic Pipe Pressure Testers", icon: Droplet },
+    { text: "Genuine Certified Replacement Parts", icon: ShieldCheck },
+    { text: "Managed Switch & Router Terminals", icon: Network },
+    { text: "Heavy Duty Copper Flaring Tools", icon: Wrench },
+    { text: "On-Site Technician Emergency Kits", icon: Home }
   ];
   const whyChooseUsList = [
     { title: "Experienced Technicians", desc: "Skilled certified field experts for all home & IT jobs." },
@@ -142,10 +150,10 @@ export const AboutModal = ({ isOpen, onClose }) => {
                 </span>
               </div>
               <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-2">
-                <span>🔧 Welcome to Phidim Service</span>
+                <span><Wrench aria-hidden="true" className="inline-block w-[1em] h-[1em] align-[-0.125em]" /> Welcome to Phidim Service</span>
               </h3>
               <p className="text-xs sm:text-sm text-green-300 font-semibold mt-1">
-                &quot;One Stop Solution for Home, Office & Business Services!&quot; 🏠⚡💻
+                &quot;One Stop Solution for Home, Office & Business Services!&quot; <Home aria-hidden="true" className="inline-block w-[1em] h-[1em] align-[-0.125em]" /><Zap aria-hidden="true" className="inline-block w-[1em] h-[1em] align-[-0.125em]" /><Monitor aria-hidden="true" className="inline-block w-[1em] h-[1em] align-[-0.125em]" />
               </p>
             </div>
             <button
@@ -164,7 +172,7 @@ export const AboutModal = ({ isOpen, onClose }) => {
               Need a trusted technician? Phidim Service is always ready to help with fast, reliable, & professional service!
             </p>
             <span className="bg-green-500 text-slate-950 font-black px-2.5 py-1 rounded-md text-[10px] uppercase tracking-wider">
-              💙 Happy Customers First
+              <Heart aria-hidden="true" className="inline-block w-[1em] h-[1em] align-[-0.125em]" /> Happy Customers First
             </span>
           </div>
         </div>
@@ -177,31 +185,31 @@ export const AboutModal = ({ isOpen, onClose }) => {
     onClick={() => setActiveTab("ALL")}
     className={`px-3.5 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider whitespace-nowrap cursor-pointer transition-all ${activeTab === "ALL" ? "bg-slate-900 text-white shadow-xs" : "bg-white text-gray-700 hover:bg-gray-200"}`}
   >
-            📋 All Overview
+            <ClipboardList aria-hidden="true" className="inline-block w-[1em] h-[1em] align-[-0.125em]" /> All Overview
           </button>
           <button
     onClick={() => setActiveTab("SERVICES")}
     className={`px-3.5 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider whitespace-nowrap cursor-pointer transition-all ${activeTab === "SERVICES" ? "bg-slate-900 text-white shadow-xs" : "bg-white text-gray-700 hover:bg-gray-200"}`}
   >
-            ⚡ Technical Services
+            <Zap aria-hidden="true" className="inline-block w-[1em] h-[1em] align-[-0.125em]" /> Technical Services
           </button>
           <button
             onClick={() => setActiveTab("CAPABILITIES")}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider whitespace-nowrap cursor-pointer transition-all ${activeTab === "CAPABILITIES" ? "bg-slate-900 text-white shadow-xs" : "bg-white text-gray-700 hover:bg-gray-200"}`}
           >
-            🛠️ Service Capabilities
+            <Wrench aria-hidden="true" className="inline-block w-[1em] h-[1em] align-[-0.125em]" /> Service Capabilities
           </button>
           <button
     onClick={() => setActiveTab("WHY_US")}
     className={`px-3.5 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider whitespace-nowrap cursor-pointer transition-all ${activeTab === "WHY_US" ? "bg-slate-900 text-white shadow-xs" : "bg-white text-gray-700 hover:bg-gray-200"}`}
   >
-            🤝 Why Choose Us
+            <Handshake aria-hidden="true" className="inline-block w-[1em] h-[1em] align-[-0.125em]" /> Why Choose Us
           </button>
           <button
     onClick={() => setActiveTab("DEVELOPER")}
     className={`px-3.5 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider whitespace-nowrap cursor-pointer transition-all ${activeTab === "DEVELOPER" ? "bg-slate-900 text-white shadow-xs" : "bg-white text-gray-700 hover:bg-gray-200"}`}
   >
-            👨‍💻 Developer
+            <Code2 aria-hidden="true" className="inline-block w-[1em] h-[1em] align-[-0.125em]" /> Developer
           </button>
         </div>
 
@@ -218,7 +226,7 @@ export const AboutModal = ({ isOpen, onClose }) => {
               <div className="flex items-center justify-between border-b border-gray-200 pb-2">
                 <h4 className="text-sm font-black text-gray-900 uppercase tracking-wider flex items-center gap-2">
                   <Wrench className="w-4 h-4 text-green-600" />
-                  <span>⚡ On-Site Technical Services</span>
+                  <span><Zap aria-hidden="true" className="inline-block w-[1em] h-[1em] align-[-0.125em]" /> On-Site Technical Services</span>
                 </h4>
                 <span className="text-[10px] font-bold text-green-700 bg-green-50 px-2.5 py-0.5 rounded-full border border-green-200">
                   Doorstep Service Available
@@ -232,7 +240,7 @@ export const AboutModal = ({ isOpen, onClose }) => {
                 <div className="bg-amber-50/50 border border-amber-200/80 rounded-xl p-3.5 space-y-2">
                   <div className="flex items-center gap-2 font-black text-amber-900 text-xs">
                     <Zap className="w-4 h-4 text-amber-600" />
-                    <span>⚡ Electrical Services</span>
+                    <span><Zap aria-hidden="true" className="inline-block w-[1em] h-[1em] align-[-0.125em]" /> Electrical Services</span>
                   </div>
                   <ul className="space-y-1.5 text-xs text-gray-700 font-medium">
                     {electricalServices.map((item, i) => <li key={i} className="flex items-start gap-1.5">
@@ -248,7 +256,7 @@ export const AboutModal = ({ isOpen, onClose }) => {
                 <div className="bg-blue-50/50 border border-blue-200/80 rounded-xl p-3.5 space-y-2">
                   <div className="flex items-center gap-2 font-black text-blue-900 text-xs">
                     <Camera className="w-4 h-4 text-blue-600" />
-                    <span>📹 CCTV & Security</span>
+                    <span><Camera aria-hidden="true" className="inline-block w-[1em] h-[1em] align-[-0.125em]" /> CCTV & Security</span>
                   </div>
                   <ul className="space-y-1.5 text-xs text-gray-700 font-medium">
                     {cctvServices.map((item, i) => <li key={i} className="flex items-start gap-1.5">
@@ -264,7 +272,7 @@ export const AboutModal = ({ isOpen, onClose }) => {
                 <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-2">
                   <div className="flex items-center gap-2 font-black text-slate-900 text-xs">
                     <Monitor className="w-4 h-4 text-slate-700" />
-                    <span>💻 Computer & IT</span>
+                    <span><Monitor aria-hidden="true" className="inline-block w-[1em] h-[1em] align-[-0.125em]" /> Computer & IT</span>
                   </div>
                   <ul className="space-y-1.5 text-xs text-gray-700 font-medium">
                     {computerServices.map((item, i) => <li key={i} className="flex items-start gap-1.5">
@@ -280,7 +288,7 @@ export const AboutModal = ({ isOpen, onClose }) => {
                 <div className="bg-emerald-50/50 border border-emerald-200/80 rounded-xl p-3.5 space-y-2">
                   <div className="flex items-center gap-2 font-black text-emerald-900 text-xs">
                     <Wifi className="w-4 h-4 text-emerald-600" />
-                    <span>📡 Internet & TV</span>
+                    <span><Wifi aria-hidden="true" className="inline-block w-[1em] h-[1em] align-[-0.125em]" /> Internet & TV</span>
                   </div>
                   <ul className="space-y-1.5 text-xs text-gray-700 font-medium">
                     {internetTvServices.map((item, i) => <li key={i} className="flex items-start gap-1.5">
@@ -296,7 +304,7 @@ export const AboutModal = ({ isOpen, onClose }) => {
                 <div className="bg-cyan-50/50 border border-cyan-200/80 rounded-xl p-3.5 space-y-2">
                   <div className="flex items-center gap-2 font-black text-cyan-900 text-xs">
                     <Wind className="w-4 h-4 text-cyan-600" />
-                    <span>❄️ AC Services</span>
+                    <span><Wind aria-hidden="true" className="inline-block w-[1em] h-[1em] align-[-0.125em]" /> AC Services</span>
                   </div>
                   <ul className="space-y-1.5 text-xs text-gray-700 font-medium">
                     {acServices.map((item, i) => <li key={i} className="flex items-start gap-1.5">
@@ -312,7 +320,7 @@ export const AboutModal = ({ isOpen, onClose }) => {
                 <div className="bg-indigo-50/50 border border-indigo-200/80 rounded-xl p-3.5 space-y-2">
                   <div className="flex items-center gap-2 font-black text-indigo-900 text-xs">
                     <Tv className="w-4 h-4 text-indigo-600" />
-                    <span>📺 LED TV</span>
+                    <span><Tv aria-hidden="true" className="inline-block w-[1em] h-[1em] align-[-0.125em]" /> LED TV</span>
                   </div>
                   <ul className="space-y-1.5 text-xs text-gray-700 font-medium">
                     {tvServices.map((item, i) => <li key={i} className="flex items-start gap-1.5">
@@ -328,7 +336,7 @@ export const AboutModal = ({ isOpen, onClose }) => {
                 <div className="bg-teal-50/50 border border-teal-200/80 rounded-xl p-3.5 space-y-2 sm:col-span-2 md:col-span-3">
                   <div className="flex items-center gap-2 font-black text-teal-900 text-xs">
                     <Droplet className="w-4 h-4 text-teal-600" />
-                    <span>🚰 Plumbing & Sanitary</span>
+                    <span><Droplet aria-hidden="true" className="inline-block w-[1em] h-[1em] align-[-0.125em]" /> Plumbing & Sanitary</span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 pt-1">
                     {plumbingServices.map((item, i) => <div key={i} className="flex items-start gap-1.5 text-xs text-gray-700 font-medium">
@@ -349,7 +357,7 @@ export const AboutModal = ({ isOpen, onClose }) => {
                 <div>
                   <h4 className="text-sm font-black text-gray-900 uppercase tracking-wider flex items-center gap-2">
                     <Wrench className="w-4 h-4 text-green-600" />
-                    <span>🛠️ Service Equipment & Genuine Repair Standards</span>
+                    <span><Wrench aria-hidden="true" className="inline-block w-[1em] h-[1em] align-[-0.125em]" /> Service Equipment & Genuine Repair Standards</span>
                   </h4>
                   <p className="text-gray-600 text-xs mt-0.5">
                     We use 100% genuine electrical, optical fiber, CCTV, and AC replacement parts with warranty for all repairs.
@@ -358,13 +366,13 @@ export const AboutModal = ({ isOpen, onClose }) => {
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
-                {technicalEquipmentList.map((item, i) => <div key={i} className="bg-white border border-green-100 hover:border-green-300 rounded-xl p-2.5 font-bold text-gray-800 text-xs flex items-center gap-1.5 shadow-2xs transition-colors">
-                    <span>{item}</span>
+                {technicalEquipmentList.map(({ text, icon: Icon }, i) => <div key={i} className="bg-white border border-green-100 hover:border-green-300 rounded-xl p-2.5 font-bold text-gray-800 text-xs flex items-center gap-1.5 shadow-2xs transition-colors">
+                    <span><Icon aria-hidden="true" className="inline-block w-[1em] h-[1em] align-[-0.125em]" /> {text}</span>
                   </div>)}
               </div>
 
               <div className="bg-white/90 p-3 rounded-xl border border-green-200/80 flex items-center justify-between text-xs">
-                <span className="font-extrabold text-green-900">🛡️ 100% Certified Workmanship Guarantee:</span>
+                <span className="font-extrabold text-green-900"><ShieldCheck aria-hidden="true" className="inline-block w-[1em] h-[1em] align-[-0.125em]" /> 100% Certified Workmanship Guarantee:</span>
                 <span className="text-green-700 font-bold">Phidim Wards 1 to 4 & Panchthar</span>
               </div>
             </div>}
@@ -375,7 +383,7 @@ export const AboutModal = ({ isOpen, onClose }) => {
           {(activeTab === "ALL" || activeTab === "WHY_US") && <div className="space-y-3">
               <h4 className="text-sm font-black text-gray-900 uppercase tracking-wider flex items-center gap-2 border-b border-gray-200 pb-2">
                 <ShieldCheck className="w-4 h-4 text-green-600" />
-                <span>🤝 Why Choose Phidim Service?</span>
+                <span><Handshake aria-hidden="true" className="inline-block w-[1em] h-[1em] align-[-0.125em]" /> Why Choose Phidim Service?</span>
               </h4>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
@@ -414,7 +422,7 @@ export const AboutModal = ({ isOpen, onClose }) => {
                 </div>
 
                 <div className="text-right text-xs text-gray-300">
-                  <p className="font-semibold">Developed with ❤️ for Panchthar</p>
+                  <p className="font-semibold">Developed with <Heart aria-hidden="true" className="inline-block w-[1em] h-[1em] align-[-0.125em]" /> for Panchthar</p>
                   <p className="text-[10px] text-green-400 font-bold uppercase tracking-wider">Nepal Digital Solutions</p>
                 </div>
               </div>
@@ -447,7 +455,7 @@ export const AboutModal = ({ isOpen, onClose }) => {
                   <span>Continuous Learning & Engineering Pursuit</span>
                 </div>
                 <p className="text-xs text-gray-300 font-medium leading-relaxed">
-                  📚 Currently learning advanced <strong className="text-white">Software Engineering, System Design, Cyber Security, and Artificial Intelligence</strong> to build even better, faster, and resilient digital solutions for Nepal.
+                  <BookOpen aria-hidden="true" className="inline-block w-[1em] h-[1em] align-[-0.125em]" /> Currently learning advanced <strong className="text-white">Software Engineering, System Design, Cyber Security, and Artificial Intelligence</strong> to build even better, faster, and resilient digital solutions for Nepal.
                 </p>
               </div>
             </div>}
@@ -459,7 +467,7 @@ export const AboutModal = ({ isOpen, onClose }) => {
             <div className="space-y-1">
               <h5 className="text-sm font-black text-white uppercase tracking-wider flex items-center gap-2">
                 <PhoneCall className="w-4 h-4 text-green-400" />
-                <span>📞 Contact & Phidim Support Center</span>
+                <span><PhoneCall aria-hidden="true" className="inline-block w-[1em] h-[1em] align-[-0.125em]" /> Contact & Phidim Support Center</span>
               </h5>
               <div className="text-xs text-gray-300 flex flex-wrap items-center gap-x-4 gap-y-1">
                 <span className="flex items-center gap-1 font-semibold">
@@ -469,7 +477,7 @@ export const AboutModal = ({ isOpen, onClose }) => {
                 <span>• Hotline: +977 986-2772457</span>
               </div>
               <p className="text-[11px] text-green-400 font-bold pt-1">
-                &quot;Professional Service, Genuine Parts & Workmanship, Happy Customers!&quot; 🙏
+                &quot;Professional Service, Genuine Parts & Workmanship, Happy Customers!&quot; <HandHeart aria-hidden="true" className="inline-block w-[1em] h-[1em] align-[-0.125em]" />
               </p>
             </div>
 

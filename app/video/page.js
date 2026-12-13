@@ -60,7 +60,7 @@ export default function MinimalVideoPage() {
   };
 
   return (
-    <main className="fixed inset-0 bg-black overflow-hidden flex items-center justify-center select-none">
+    <main className="fixed inset-0 w-screen h-screen bg-black overflow-hidden flex items-center justify-center select-none">
       {/* Minimalist Floating Back Button (Black & White Monochromatic UI) */}
       <Link
         href="/login"

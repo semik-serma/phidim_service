@@ -4,7 +4,7 @@ import { useAuth } from "@/context/AuthContext";
 import { triggerBackendWarning, BACKEND_READY } from "@/lib/backendWarning";
 
 export const TechnicianModal = ({ isOpen, onClose }) => {
-  const { login, register } = useAuth();
+  const { login } = useAuth();
   const [mode, setMode] = useState("LOGIN");
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [techIdOrPhone, setTechIdOrPhone] = useState("");
@@ -25,16 +25,8 @@ export const TechnicianModal = ({ isOpen, onClose }) => {
       if (mode === "LOGIN") {
         await login({ emailOrPhone: techIdOrPhone, password, role: "TECHNICIAN" });
       } else {
-        const cleanEmail = techIdOrPhone.includes("@")
-          ? techIdOrPhone
-          : `${techIdOrPhone.toLowerCase().replace(/[^a-z0-9]/g, "")}@phidim.np`;
-        await register({
-          name: fullName || "Field Technician",
-          email: cleanEmail,
-          phone: techIdOrPhone,
-          password,
-          role: "TECHNICIAN",
-        });
+        window.location.assign("/register");
+        return;
       }
       setIsLoggedIn(true);
       if (typeof window !== "undefined") {
@@ -58,7 +50,7 @@ export const TechnicianModal = ({ isOpen, onClose }) => {
       {
     /* Modal Dialog */
   }
-      <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl viewport-dialog z-10 animate-in zoom-in-95 duration-200 border border-gray-200">
+      <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl overflow-hidden z-10 animate-in zoom-in-95 duration-200 border border-gray-200">
         
         {
     /* Header */
@@ -90,7 +82,7 @@ export const TechnicianModal = ({ isOpen, onClose }) => {
         {
     /* Content Body */
   }
-        {isLoggedIn ? <div className="p-4 sm:p-6 space-y-5">
+        {isLoggedIn ? <div className="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
             <div className="bg-green-50 border border-green-200 rounded-xl p-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-green-600 text-white flex items-center justify-center font-black">

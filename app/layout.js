@@ -4,7 +4,6 @@ import { Toaster } from "@/components/ui/toast";
 import { AuthProvider } from "@/context/AuthContext";
 import { CallProvider } from "@/components/calls/CallProvider";
 import PersistentGoogleMusic from "@/components/music/PersistentGoogleMusic";
-import GlobalBackendWarning from "@/components/common/GlobalBackendWarning";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -308,7 +307,6 @@ export default function RootLayout({ children }) {
             {children}
             <Toaster />
             <PersistentGoogleMusic />
-            <GlobalBackendWarning />
           </CallProvider>
         </AuthProvider>
       </body>

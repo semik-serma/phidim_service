@@ -1,22 +1,23 @@
-import { PHASE_DEVELOPMENT_SERVER } from "next/constants.js";
+import { getBackendBase, getSocketBackendBase } from "./lib/backendConfig.js";
 
-const BACKEND_URL =
-  process.env.NEXT_PUBLIC_BACKEND_URL ||
-  "https://service.phidimservice.com.np";
-
-
-const nextConfig = (phase) => ({
-  // Keep production builds from replacing modules used by the dev server.
-  distDir: phase === PHASE_DEVELOPMENT_SERVER ? ".next-dev" : ".next",
+const nextConfig = {
   reactStrictMode: true,
+  skipTrailingSlashRedirect: true,
   async rewrites() {
-    return [
-      {
+    const backend = getBackendBase();
+    const socketBackend = getSocketBackendBase();
+    return {
+      afterFiles: socketBackend ? [{
+        source: "/api/realtime/:path*",
+        destination: `${socketBackend}/socket.io/:path*`,
+      }] : [],
+      // Catch-all API route handlers must run before the legacy upstream rewrite.
+      fallback: backend ? [{
         source: "/api/:path*",
-        destination: `${BACKEND_URL}/api/:path*`,
-      },
-    ];
+        destination: `${backend}/api/:path*`,
+      }] : [],
+    };
   },
-});
+};
 
 export default nextConfig;

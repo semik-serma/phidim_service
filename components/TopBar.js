@@ -1,5 +1,3 @@
-"use client";
-
 import { useState, useEffect } from "react";
 import { Sparkles, ExternalLink } from "lucide-react";
 import { getFormattedNepaliTime, getFormattedBikramSambatDate } from "../utils/nepaliDate";
@@ -10,9 +8,9 @@ export const TopBar = () => {
   const [adIndex, setAdIndex] = useState(0);
 
   const adTexts = [
-    "⚡ 24/7 Fast On-Demand Technician Dispatch in Phidim & Panchthar",
-    "🔧 Certified AC, Electrical, CCTV, Fiber & Plumbing Services",
-    "📞 Live Video Diagnosis & Direct Technician Consultations"
+    "24/7 Fast On-Demand Technician Dispatch in Phidim & Panchthar",
+    "Certified AC, Electrical, CCTV, Fiber & Plumbing Services",
+    "Live Video Diagnosis & Direct Technician Consultations"
   ];
 
   useEffect(() => {
@@ -35,11 +33,11 @@ export const TopBar = () => {
 
   return (
     <div className="font-navbar bg-[#8cc63f] text-gray-900 px-3 sm:px-5 lg:px-8 py-1.5 text-xs font-bold border-b border-[#7db333]" data-navbar="true">
-      <div className="max-w-[1700px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div className="max-w-[1700px] mx-auto flex flex-wrap items-center justify-center gap-x-4 gap-y-2 xl:justify-between">
         
         {/* Left Area: Location & PhidimBazar.com Ad Badge */}
-        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-x-3 gap-y-1">
-          <div className="hidden lg:block text-left font-black text-white text-xs uppercase tracking-wider">
+        <div className="flex min-w-0 max-w-full items-center gap-3">
+          <div className="hidden 2xl:block shrink-0 text-left font-black text-white text-xs uppercase tracking-wider">
             Phidim, Panchthar • Nepal
           </div>
 
@@ -48,13 +46,13 @@ export const TopBar = () => {
             href="https://phidimbazar.com"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-w-0 max-w-full items-center justify-center gap-2 bg-gradient-to-r from-sky-400 via-cyan-400 to-blue-500 hover:from-sky-500 hover:to-blue-600 text-slate-950 font-black px-3.5 py-1 rounded-full text-xs shadow-md border border-cyan-200/80 hover:scale-105 transition-all cursor-pointer tracking-tight"
+            className="inline-flex min-w-0 max-w-full items-center justify-center gap-2 bg-gradient-to-r from-sky-400 via-cyan-400 to-blue-500 hover:from-sky-500 hover:to-blue-600 text-slate-950 font-black px-3 py-1 rounded-full text-xs shadow-md border border-cyan-200/80 transition-colors cursor-pointer tracking-tight"
             title="Visit PhidimBazar.com - Phidim's Local Online Marketplace"
           >
             <Sparkles className="w-4 h-4 text-amber-300 fill-amber-300 shrink-0 animate-bounce" />
             <span className="uppercase text-[9px] bg-slate-950 text-cyan-300 px-1.5 py-0.5 rounded-xs font-black tracking-widest shrink-0">AD</span>
-            <div className="min-w-0 w-[220px] sm:w-[280px] md:w-[330px] overflow-hidden sm:truncate text-center text-slate-950 font-extrabold">
-              <span key={adIndex} className="font-extrabold text-slate-950 animate-slide-right inline-block sm:whitespace-nowrap">
+            <div className="min-w-0 w-44 sm:w-52 2xl:w-64 overflow-hidden text-ellipsis whitespace-nowrap text-center text-slate-950 font-extrabold">
+              <span key={adIndex} className="font-extrabold text-slate-950 animate-slide-right inline-block whitespace-nowrap">
                 {adTexts[adIndex]}
               </span>
             </div>
@@ -63,13 +61,13 @@ export const TopBar = () => {
         </div>
 
         {/* Center Welcome Message */}
-        <div className="w-full md:w-auto text-center flex items-center justify-center font-black text-xs sm:text-sm md:text-base tracking-wide text-white drop-shadow-xs order-first md:order-none py-0.5">
+        <div className="w-full xl:w-auto text-center flex items-center justify-center font-black text-xs sm:text-sm tracking-wide text-white drop-shadow-xs order-first xl:order-none py-0.5">
           Welcome to Phidim Service
         </div>
 
         {/* Right Area: Nepali Time & BS Date + Flag */}
-        <div className="flex min-w-0 max-w-full items-center justify-center md:justify-end gap-2 sm:gap-3 text-gray-900 font-bold mt-1 md:mt-0">
-          <div className="flex items-center gap-2 bg-white/35 backdrop-blur-xs px-3 py-1 rounded-full text-xs sm:text-sm font-bold">
+        <div className="hidden sm:flex min-w-0 items-center justify-center gap-2 text-gray-900 font-bold">
+          <div className="flex flex-wrap items-center justify-center gap-2 bg-white/35 backdrop-blur-xs px-3 py-1 rounded-full text-xs font-bold">
             <span className="text-gray-950 font-black">नेपाली समय</span>
             <span className="font-extrabold text-black">{timeStr || "—"}</span>
             <span className="mx-1 text-gray-800">|</span>

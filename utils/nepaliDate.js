@@ -1,13 +1,15 @@
 import NepaliDateConverter from "nepali-date-converter";
 
-// Support the package's CommonJS entry as well as its browser ESM entry.
+// Support both the package's CommonJS entry and its browser ESM build.
 const NepaliDate = NepaliDateConverter.default ?? NepaliDateConverter;
 
-const nepalDateTimeFormatter = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "Asia/Kathmandu",
+export const NEPAL_TIME_ZONE = "Asia/Kathmandu";
+
+const nepalDateTimeFormatter = new Intl.DateTimeFormat("en-US", {
+  timeZone: NEPAL_TIME_ZONE,
   year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
+  month: "numeric",
+  day: "numeric",
   hour: "2-digit",
   minute: "2-digit",
   second: "2-digit",
@@ -15,11 +17,9 @@ const nepalDateTimeFormatter = new Intl.DateTimeFormat("en-GB", {
 });
 
 function getNepalDateTimeParts(date) {
-  return Object.fromEntries(
-    nepalDateTimeFormatter.formatToParts(date)
-      .filter(({ type }) => type !== "literal")
-      .map(({ type, value }) => [type, Number(value)])
-  );
+  return Object.fromEntries(nepalDateTimeFormatter.formatToParts(date)
+    .filter(({ type }) => type !== "literal")
+    .map(({ type, value }) => [type, Number(value)]));
 }
 
 export function toNepaliDigits(num) {
@@ -76,8 +76,8 @@ export function getFormattedBikramSambatDate(date = new Date()) {
     "\u091A\u0948\u0924"
   ];
   const { year, month, day } = getNepalDateTimeParts(date);
-  // The converter reads local calendar fields; supply Nepal's calendar day
-  // explicitly so the visitor's timezone cannot change the BS date.
+  // The converter reads local Gregorian fields. Supply Kathmandu's calendar
+  // date explicitly so the visitor's timezone cannot change the BS date.
   const bsDate = new NepaliDate(new Date(year, month - 1, day, 12));
   const dayName = nepaliDays[bsDate.getDay()];
   const bsYear = bsDate.getYear();

@@ -81,25 +81,24 @@ function GoogleIcon({ className }) {
   );
 }
 
+function loginDestination(fallback) {
+  if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('redirect') === '/') return '/';
+  return fallback;
+}
+
 export default function LoginPage() {
-  const { user, isAuthenticated, login, register, loginWithGoogle, updateUser } = useAuth();
+  const { user, isAuthenticated, login, loginWithGoogle, updateUser } = useAuth();
   const router = useRouter();
 
   const [role, setRole] = useState('USER'); // 'USER' | 'TECHNICIAN' | 'ADMIN'
-  const [techMode, setTechMode] = useState('LOGIN'); // 'LOGIN' | 'REGISTER'
   const [showAdminMenu, setShowAdminMenu] = useState(false);
 
   // If already authenticated, redirect immediately to their dashboard
   useEffect(() => {
     if (isAuthenticated && user?.role) {
-      const target =
-        user.role === 'ADMIN'
-          ? '/admin/dashboard'
-          : user.role === 'TECHNICIAN'
-            ? '/technician/dashboard'
-            : '/user/dashboard';
+      const target = user.dashboardPath || '/user/dashboard';
       if (typeof window !== 'undefined') {
-        window.location.href = target;
+        window.location.href = loginDestination(target);
       }
     }
   }, [isAuthenticated, user]);
@@ -115,9 +114,6 @@ export default function LoginPage() {
   // Technician fields
   const [techIdOrPhone, setTechIdOrPhone] = useState('');
   const [techPassword, setTechPassword] = useState('');
-  const [techFullName, setTechFullName] = useState('');
-  const [techWard, setTechWard] = useState('Phidim Ward 1 (Main Bazar)');
-  const [techSpecialty, setTechSpecialty] = useState('LAN Networking & Fiber Splicing');
 
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
@@ -183,6 +179,9 @@ export default function LoginPage() {
       ProfileFetchFailed: 'Google sign-in could not load your profile. Please try again.',
       SignupFailed: 'Could not create your account. Please try again.',
       CallbackException: 'Google sign-in hit an unexpected error. Please try again.',
+      GoogleNotConfigured: 'Google sign-in is not configured. Please contact support.',
+      GoogleCallbackMismatch: 'Google sign-in callback does not match this site. Please contact support.',
+      BackendSessionRequired: 'Google sign-in did not return a valid login session. Please try again.',
       InvalidOAuthState: 'Google sign-in verification failed. Please try again.',
     };
     setServerError(messages[oauthError] || 'Google sign-in failed. Please try again.');
@@ -214,9 +213,6 @@ export default function LoginPage() {
     } else if (techPassword.length < 6) {
       errors.techPassword = 'Password must be at least 6 characters.';
     }
-    if (techMode === 'REGISTER' && !techFullName.trim()) {
-      errors.techFullName = 'Full name is required for registration.';
-    }
     setFieldErrors(errors);
     return Object.keys(errors).length === 0;
   };
@@ -240,12 +236,6 @@ export default function LoginPage() {
     e.preventDefault();
     setServerError('');
 
-    // Backend-dependent action intercepted while backend APIs are in development
-    if (!BACKEND_READY) {
-      triggerBackendWarning('USER');
-      return;
-    }
-
     if (!validateUserForm()) return;
     setIsSubmitting(true);
     try {
@@ -256,15 +246,10 @@ export default function LoginPage() {
         role: 'USER',
       });
 
-      const targetDashboard =
-        account?.role === 'ADMIN'
-          ? '/admin/dashboard'
-          : account?.role === 'TECHNICIAN'
-            ? '/technician/dashboard'
-            : '/user/dashboard';
+      const targetDashboard = account?.dashboardPath || '/user/dashboard';
 
       if (typeof window !== 'undefined') {
-        window.location.href = targetDashboard;
+        window.location.href = loginDestination(targetDashboard);
       }
     } catch (err) {
       const msg = err?.message || 'Customer login failed. Please check your credentials.';
@@ -279,41 +264,20 @@ export default function LoginPage() {
     e.preventDefault();
     setServerError('');
 
-    // Backend-dependent action intercepted while backend APIs are in development
-    if (!BACKEND_READY) {
-      triggerBackendWarning('TECHNICIAN');
-      return;
-    }
-
     if (!validateTechForm()) return;
     setIsSubmitting(true);
     try {
       const idOrPhone = techIdOrPhone.trim();
-      let account;
-
-      if (techMode === 'LOGIN') {
-        account = await login({
-          emailOrPhone: idOrPhone,
-          password: techPassword,
-          rememberMe,
-          role: 'TECHNICIAN',
-        });
-      } else {
-        const cleanEmail = idOrPhone.includes('@')
-          ? idOrPhone
-          : `${idOrPhone.toLowerCase().replace(/[^a-z0-9]/g, '')}@phidim.np`;
-        account = await register({
-          name: techFullName || 'Field Technician',
-          email: cleanEmail,
-          phone: idOrPhone,
-          password: techPassword,
-          role: 'TECHNICIAN',
-        });
-      }
+      const account = await login({
+        emailOrPhone: idOrPhone,
+        password: techPassword,
+        rememberMe,
+        role: 'TECHNICIAN',
+      });
 
       toast.success(`Welcome Technician ${account.name}! Redirecting to Technician Dashboard...`);
       if (typeof window !== 'undefined') {
-        window.location.href = '/technician/dashboard';
+        window.location.href = loginDestination(account?.dashboardPath || '/technician/dashboard');
       }
     } catch (err) {
       const msg = err?.message || 'Technician authentication failed. Please check your details.';
@@ -328,12 +292,6 @@ export default function LoginPage() {
     e.preventDefault();
     setServerError('');
 
-    // Backend-dependent action intercepted while backend APIs are in development
-    if (!BACKEND_READY) {
-      triggerBackendWarning('ADMIN');
-      return;
-    }
-
     if (!validateAdminForm()) return;
     setIsSubmitting(true);
     try {
@@ -345,7 +303,7 @@ export default function LoginPage() {
       });
       toast.success(`Welcome System Admin ${account.name}! Redirecting to Admin Dashboard...`);
       if (typeof window !== 'undefined') {
-        window.location.href = '/admin/dashboard';
+        window.location.href = loginDestination(account?.dashboardPath || '/admin/dashboard');
       }
     } catch (err) {
       const msg = err?.message || 'Admin authentication failed. Please check your credentials.';
@@ -357,12 +315,6 @@ export default function LoginPage() {
   };
 
   const handleDemoLogin = async (selectedRole) => {
-    // Backend-dependent action intercepted while backend APIs are in development
-    if (!BACKEND_READY) {
-      triggerBackendWarning(selectedRole || role);
-      return;
-    }
-
     const roleToUse = selectedRole;
     setRole(roleToUse);
     const demo = DEMO_ACCOUNTS[roleToUse] || DEMO_ACCOUNTS.USER;
@@ -370,39 +322,14 @@ export default function LoginPage() {
     setIsSubmitting(true);
     try {
       const account = await login({ emailOrPhone: demo.email, password: 'password123', rememberMe, role: roleToUse });
-      const targetDashboard =
-        roleToUse === 'ADMIN'
-          ? '/admin/dashboard'
-          : roleToUse === 'TECHNICIAN'
-            ? '/technician/dashboard'
-            : '/user/dashboard';
+      const targetDashboard = account?.dashboardPath || demo.dashboardPath || '/user/dashboard';
       toast.success(`Signed in as ${account.name}. Redirecting to ${targetDashboard}...`);
       if (typeof window !== 'undefined') {
-        window.location.href = targetDashboard;
+        window.location.href = loginDestination(targetDashboard);
       }
     } catch (err) {
       const msg = err?.message || 'Demo login error';
       setServerError(msg);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const handleGoogleSignIn = async () => {
-    // Backend-dependent action intercepted while Google authentication backend is in development
-    if (!BACKEND_READY) {
-      triggerBackendWarning(role || 'USER');
-      return;
-    }
-
-    setIsSubmitting(true);
-    setServerError('');
-    try {
-      await loginWithGoogle('USER');
-    } catch (err) {
-      const msg = err?.message || 'Google sign-in hit an unexpected error. Please try again.';
-      setServerError(msg);
-      toast.error(msg);
     } finally {
       setIsSubmitting(false);
     }
@@ -531,9 +458,9 @@ export default function LoginPage() {
             </h2>
             <p className="text-xs text-[#6B7280] font-medium max-w-sm mx-auto">
               {role === 'USER'
-                ? '⚠️ Warning: Backend Development in Progress'
+                ? 'Sign in to book services and manage your bookings.'
                 : role === 'TECHNICIAN'
-                  ? 'Fill out your technician identity & assigned ward details to launch your Technician Command Interface.'
+                  ? 'Sign in with your technician account to manage your bookings.'
                   : 'Authenticate with master admin credentials to manage Phidim Service operations & users.'}
             </p>
           </div>
@@ -709,7 +636,7 @@ export default function LoginPage() {
                 {isSubmitting ? (
                   <span className="flex items-center gap-2">
                     <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
-                    Signing into Customer Portal...
+                    Signing in with secure API...
                   </span>
                 ) : (
                   <span className="flex items-center gap-2">
@@ -736,47 +663,10 @@ export default function LoginPage() {
           {/* ================= FORM 2: FIELD TECHNICIAN ================= */}
           {role === 'TECHNICIAN' && (
             <form onSubmit={handleTechSubmit} className="space-y-4" noValidate>
-              {/* Tech Login / Register Mode Switch */}
-              <div className="flex items-center justify-between bg-slate-100 p-1.5 rounded-xl border border-slate-200">
-                <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5 pl-1">
-                  <HardHat className="w-4 h-4 text-emerald-600" />
-                  <span>{techMode === 'LOGIN' ? 'Technician Sign In' : 'Register Field Installer'}</span>
-                </span>
-                <div className="flex items-center gap-1 text-xs font-bold">
-                  <button
-                    type="button"
-                    onClick={() => setTechMode('LOGIN')}
-                    className={`px-3 py-1 rounded-lg transition-all ${techMode === 'LOGIN' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
-                      }`}
-                  >
-                    Tech Login
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setTechMode('REGISTER')}
-                    className={`px-3 py-1 rounded-lg transition-all ${techMode === 'REGISTER' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
-                      }`}
-                  >
-                    Tech Register
-                  </button>
-                </div>
+              <div className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                <HardHat className="w-4 h-4 text-emerald-600" />
+                <span>Technician Sign In</span>
               </div>
-
-              {/* Technician Register Fields */}
-              {techMode === 'REGISTER' && (
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Technician Full Name</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Ramesh Rai"
-                    value={techFullName}
-                    onChange={(e) => setTechFullName(e.target.value)}
-                    className="w-full px-4 py-3 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-emerald-600 font-semibold"
-                  />
-                  {fieldErrors.techFullName && <p className="text-[11px] text-rose-600 font-bold mt-1">{fieldErrors.techFullName}</p>}
-                </div>
-              )}
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
@@ -795,39 +685,6 @@ export default function LoginPage() {
                 />
                 {fieldErrors.techIdOrPhone && <p className="text-[11px] text-rose-600 font-bold mt-1">{fieldErrors.techIdOrPhone}</p>}
               </div>
-
-              {techMode === 'REGISTER' && (
-                <>
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">Primary Service Area Ward</label>
-                    <select
-                      value={techWard}
-                      onChange={(e) => setTechWard(e.target.value)}
-                      className="w-full px-4 py-3 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-emerald-600 font-semibold bg-white"
-                    >
-                      <option value="Phidim Ward 1 (Main Bazar)">Phidim Ward 1 (Main Bazar)</option>
-                      <option value="Phidim Ward 2 (Buspark Area)">Phidim Ward 2 (Buspark Area)</option>
-                      <option value="Phidim Ward 3 (Bharapa Area)">Phidim Ward 3 (Bharapa Area)</option>
-                      <option value="Phidim Ward 4 (Chokmagu Area)">Phidim Ward 4 (Chokmagu Area)</option>
-                      <option value="Panchthar Rural District Coverage">Panchthar Rural District Coverage</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">Technical Specialization</label>
-                    <select
-                      value={techSpecialty}
-                      onChange={(e) => setTechSpecialty(e.target.value)}
-                      className="w-full px-4 py-3 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-emerald-600 font-semibold bg-white"
-                    >
-                      <option value="LAN Networking & Fiber Splicing">LAN Networking & Fiber Splicing</option>
-                      <option value="CCTV Security Camera Setup">CCTV Security Camera Setup</option>
-                      <option value="DishHome DTH Technician">DishHome DTH Technician</option>
-                      <option value="Electrical & Smart Home Wiring">Electrical & Smart Home Wiring</option>
-                    </select>
-                  </div>
-                </>
-              )}
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Password</label>
@@ -853,15 +710,21 @@ export default function LoginPage() {
                 {isSubmitting ? (
                   <span className="flex items-center gap-2">
                     <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
-                    Connecting Technician Interface...
+                    Verifying technician credentials...
                   </span>
                 ) : (
                   <span className="flex items-center gap-2">
                     <Wrench className="w-4 h-4 text-emerald-400" />
-                    <span>{techMode === 'LOGIN' ? 'CONTINUE TO TECHNICIAN DASHBOARD' : 'REGISTER NEW TECHNICIAN'}</span>
+                    <span>CONTINUE TO TECHNICIAN DASHBOARD</span>
                   </span>
                 )}
               </button>
+              <p className="text-center text-xs text-slate-500 font-medium">
+                Don&apos;t have an account?{' '}
+                <Link href="/register" className="text-emerald-600 font-extrabold hover:underline">
+                  Register here
+                </Link>
+              </p>
             </form>
           )}
 
@@ -948,7 +811,7 @@ export default function LoginPage() {
                 {isSubmitting ? (
                   <span className="flex items-center gap-2">
                     <span className="w-4 h-4 border-2 border-rose-400/40 border-t-rose-400 rounded-full animate-spin" />
-                    Authenticating Admin Session...
+                    Verifying admin credentials...
                   </span>
                 ) : (
                   <span className="flex items-center gap-2">
@@ -974,21 +837,12 @@ export default function LoginPage() {
 
               <button
                 type="button"
-                onClick={handleGoogleSignIn}
+                onClick={loginWithGoogle}
                 disabled={isSubmitting}
                 className="w-full h-[52px] rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-900 text-xs font-bold flex items-center justify-center gap-3 transition-all shadow-xs cursor-pointer disabled:opacity-75 relative overflow-hidden group"
               >
-                {isSubmitting ? (
-                  <span className="flex items-center gap-2 text-emerald-600 font-bold">
-                    <span className="w-4 h-4 border-2 border-emerald-600/40 border-t-emerald-600 rounded-full animate-spin" />
-                    <span>Connecting with Google...</span>
-                  </span>
-                ) : (
-                  <>
-                    <GoogleIcon className="w-5 h-5 transition-transform group-hover:scale-110 shrink-0" />
-                    <span>Continue with Google</span>
-                  </>
-                )}
+                <GoogleIcon className="w-5 h-5 transition-transform group-hover:scale-110 shrink-0" />
+                <span>Continue with Google</span>
               </button>
             </>
           )}

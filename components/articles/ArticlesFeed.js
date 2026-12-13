@@ -16,6 +16,7 @@ import {
   Search,
   BookOpen,
   Users,
+  Video,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useAuth } from "@/context/AuthContext";
@@ -358,8 +359,7 @@ export function ArticlesFeed({ onOpenCreateModal, onStartChat, onStartCall }) {
                       className="p-1.5 rounded-xl bg-teal-500/20 hover:bg-teal-500/30 text-teal-600 dark:text-teal-400 transition-colors cursor-pointer"
                       title="Start HD Video Call"
                     >
-                      <BookOpen size={0} className="hidden" />
-                      <span>📹</span>
+                      <Video aria-hidden="true" className="w-4 h-4" />
                     </button>
                   </div>
                 ) : (

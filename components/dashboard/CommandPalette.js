@@ -147,12 +147,12 @@ export function CommandPalette({ isOpen, onClose, onSelectTab }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center p-4 sm:pt-14 bg-slate-950/75 backdrop-blur-md">
+    <div className="fixed inset-0 z-50 flex items-start justify-center pt-14 px-4 bg-slate-950/75 backdrop-blur-md">
       <motion.div
         initial={{ opacity: 0, scale: 0.95, y: -20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: -20 }}
-        className="w-full max-w-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-full"
+        className="w-full max-w-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]"
       >
         {/* Search Header Input */}
         <div className="relative flex items-center border-b border-slate-100 dark:border-slate-800 px-5 py-4 shrink-0">

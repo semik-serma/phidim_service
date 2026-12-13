@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -12,6 +12,7 @@ import {
   Wifi,
   Wind,
   Zap,
+  Camera,
   Tv,
   Droplet,
   Monitor,
@@ -20,6 +21,8 @@ import {
   Search,
   User,
   Eye,
+  Globe,
+  ExternalLink,
   LogOut,
   LayoutDashboard,
   PhoneCall,
@@ -36,13 +39,15 @@ export const Navbar = ({
   activeTab,
   setActiveTab,
   onSelectCategory,
-  showSecondaryControls = true,
+  onOpenTechnicianAuth,
   onBookService,
   likeCount = 582,
   onIncrementLikes,
   searchQuery,
   setSearchQuery,
+  selectedCategory,
   visitorCount = 1285,
+  onOpenAuth,
   onSearchSubmit
 }) => {
   const router = useRouter();
@@ -50,17 +55,45 @@ export const Navbar = ({
   const [isCategoryOpen, setIsCategoryOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [hasLiked, setHasLiked] = useState(false);
-  const mobileMenuId = useId();
-  const desktopLinks = showSecondaryControls ? "xl:flex" : "lg:flex";
-  const hideMobileMenu = showSecondaryControls ? "xl:hidden" : "lg:hidden";
+  const menuButtonRef = useRef(null);
+  const drawerRef = useRef(null);
 
-  const navigate = (tab) => {
-    setActiveTab(tab);
-    if (showSecondaryControls && (tab === "HOME" || tab === "ALL SERVICES")) {
-      onSelectCategory("ALL");
-    }
-    setIsMobileMenuOpen(false);
-  };
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const desktopQuery = window.matchMedia("(min-width: 1280px)");
+    const closeOnDesktop = () => {
+      if (desktopQuery.matches) setIsMobileMenuOpen(false);
+    };
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setIsMobileMenuOpen(false);
+      if (event.key !== "Tab") return;
+      const controls = drawerRef.current?.querySelectorAll('a[href], button, input, select, [tabindex="0"]');
+      if (!controls?.length) return;
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    drawerRef.current?.querySelector("button")?.focus();
+    closeOnDesktop();
+    desktopQuery.addEventListener("change", closeOnDesktop);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      desktopQuery.removeEventListener("change", closeOnDesktop);
+      document.removeEventListener("keydown", handleKeyDown);
+      if (!desktopQuery.matches) menuButtonRef.current?.focus();
+    };
+  }, [isMobileMenuOpen]);
 
   const handleLikeClick = () => {
     if (!isAuthenticated) {
@@ -102,33 +135,31 @@ export const Navbar = ({
   const navItems = ["HOME", "ALL SERVICES", "LAN NETWORKING", "CALCULATOR", "ABOUT", "CONTACT US"];
 
   return (
-    <nav aria-label="Main navigation" className="font-navbar bg-white border-b border-gray-200 relative z-30 shadow-xs px-3 sm:px-6" data-navbar="true">
-      <div className={`max-w-7xl mx-auto flex items-center justify-between gap-2 py-1.5 ${showSecondaryControls ? "flex-wrap" : ""}`}>
-        <button
-          type="button"
-          onClick={() => setIsMobileMenuOpen((open) => !open)}
-          className={`${hideMobileMenu} flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg bg-gray-100 px-2.5 text-xs font-bold text-gray-800 transition-colors hover:bg-gray-200 cursor-pointer`}
-          aria-expanded={isMobileMenuOpen}
-          aria-controls={isMobileMenuOpen ? mobileMenuId : undefined}
-        >
-          <Menu aria-hidden="true" className="w-5 h-5" />
-          Menu
-        </button>
+    <nav aria-label="Main navigation" className="font-navbar bg-white border-b border-gray-200 relative z-30 shadow-xs px-3 sm:px-4 md:px-6" data-navbar="true">
+      <div className="max-w-[1700px] mx-auto flex min-w-0 items-center justify-between gap-3 py-2">
+        
+        {/* Left Side: Mobile Hamburger & Browse Categories */}
+        <div className="flex shrink-0 items-center gap-2 xl:hidden">
+          {/* Mobile Hamburger Menu Toggle Button */}
+          <button
+            ref={menuButtonRef}
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            className="min-h-11 min-w-11 p-2 text-gray-800 hover:text-green-600 bg-gray-100 hover:bg-gray-200 rounded-lg flex items-center justify-center transition-colors cursor-pointer"
+            aria-label="Toggle Navigation Menu"
+            aria-expanded={isMobileMenuOpen}
+            aria-controls="mobile-navigation"
+            title="Open Mobile Navigation Menu"
+          >
+            {isMobileMenuOpen ? <X className="w-5 h-5 text-gray-900" /> : <Menu className="w-5 h-5 text-gray-900" />}
+          </button>
+          <span className="text-xs font-bold text-gray-700">Menu</span>
 
-        {showSecondaryControls && (
+          {/* Browse Categories Dropdown Button */}
           <div className="relative">
-            <button
-              onClick={() => setIsCategoryOpen(!isCategoryOpen)}
-              className="bg-[#8cc63f] hover:bg-[#7db333] text-white font-extrabold py-2.5 px-3 sm:px-8 flex items-center gap-2.5 transition-colors text-xs uppercase tracking-wider cursor-pointer shadow-xs rounded-sm"
-            >
-              <Wrench className="w-4 h-4 hidden sm:block shrink-0" />
-              <span>SERVICES</span>
-              <ChevronDown className={`w-4 h-4 ml-1 transition-transform duration-200 shrink-0 ${isCategoryOpen ? "rotate-180" : ""}`} />
-            </button>
 
             {/* Categories Dropdown Menu */}
             {isCategoryOpen && (
-              <div className="absolute top-full left-0 w-64 max-w-[calc(100vw-4.5rem)] bg-white border border-gray-200 shadow-xl py-2 z-50 rounded-b-lg animate-in fade-in slide-in-from-top-2 duration-150">
+              <div className="absolute top-full left-0 w-64 bg-white border border-gray-200 shadow-xl py-2 z-50 rounded-b-lg animate-in fade-in slide-in-from-top-2 duration-150">
                 {SERVICE_CATEGORIES.map((cat) => (
                   <button
                     key={cat.id}
@@ -151,18 +182,23 @@ export const Navbar = ({
               </div>
             )}
           </div>
-        )}
+        </div>
 
         {/* Center Nav Links - Desktop */}
-        <div className={`hidden ${desktopLinks} items-center gap-1 xl:gap-2 text-xs font-semibold tracking-wide`}>
+        <div className="hidden xl:flex min-w-0 items-center gap-1 2xl:gap-2 text-xs font-semibold tracking-wide">
           {navItems.map((item) => {
             const isActive = activeTab === item;
             return (
               <button
                 key={item}
-                onClick={() => navigate(item)}
+                onClick={() => {
+                  setActiveTab(item);
+                  if (item === "HOME" || item === "ALL SERVICES") {
+                    onSelectCategory("ALL");
+                  }
+                }}
                 aria-current={isActive ? "page" : undefined}
-                className={`py-2.5 px-2 xl:px-3 rounded-md transition-all relative cursor-pointer uppercase whitespace-nowrap font-bold ${
+                className={`min-h-11 py-2.5 px-2.5 rounded-md transition-all relative cursor-pointer uppercase whitespace-nowrap font-bold ${
                   isActive
                     ? 'text-green-700 font-extrabold bg-green-50/80 after:content-[""] after:absolute after:bottom-0 after:left-3 after:right-3 after:h-0.5 after:bg-green-600'
                     : "text-gray-600 hover:text-green-600 hover:bg-gray-50"
@@ -174,74 +210,72 @@ export const Navbar = ({
           })}
         </div>
 
-        <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2.5 text-xs">
+        {/* Right Side: Emergency Hotline, Like Button & Auth */}
+        <div className="flex shrink-0 items-center gap-2 text-xs">
           {/* 24/7 Emergency Hotline */}
           <a
             href="tel:+9779862772457"
-            className={`${showSecondaryControls ? "hidden xl:flex" : "flex"} min-h-11 min-w-11 lg:min-h-9 items-center justify-center gap-1.5 lg:px-3 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs transition-colors`}
-            aria-label="Call Phidim Service Emergency Hotline"
+            className="hidden 2xl:flex items-center gap-1.5 px-3 py-2 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs transition-colors whitespace-nowrap"
+            title="Call Phidim Service Emergency Hotline"
           >
             <PhoneCall size={13} className="text-emerald-600 animate-pulse" />
-            <span className="hidden lg:inline font-mono">+977 9862772457</span>
+            <span className="font-mono">+977 9862772457</span>
           </a>
 
-          {showSecondaryControls && (
-            <button
-              onClick={handleLikeClick}
-              className={`hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-black transition-all cursor-pointer border ${
-                hasLiked
-                  ? "bg-red-500 text-white border-red-600 scale-105 shadow-xs"
-                  : "bg-red-50 hover:bg-red-100 text-red-600 border-red-200"
-              }`}
-              title="Click to like Phidim Service!"
-            >
-              <Heart className={`w-3.5 h-3.5 ${hasLiked ? "fill-white animate-ping" : "fill-red-500 text-red-500"}`} />
-              <span>{formatCount(likeCount)}</span>
-            </button>
-          )}
+          {/* Navbar Like Button */}
+          <button
+            onClick={handleLikeClick}
+            className={`hidden sm:flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-black transition-all cursor-pointer border ${
+              hasLiked
+                ? "bg-red-500 text-white border-red-600 scale-105 shadow-xs"
+                : "bg-red-50 hover:bg-red-100 text-red-600 border-red-200"
+            }`}
+            title="Click to like Phidim Service!"
+          >
+            <Heart className={`w-3.5 h-3.5 ${hasLiked ? "fill-white animate-ping" : "fill-red-500 text-red-500"}`} />
+            <span>{formatCount(likeCount)}</span>
+          </button>
 
           {/* Authentication & Portal Links */}
           {isAuthenticated && user ? (
-            <div className="flex items-center gap-1.5 sm:gap-2">
+            <div className="flex items-center gap-2">
               <Link
                 href={user.dashboardPath || "/user/dashboard"}
-                className="flex min-h-11 lg:min-h-9 items-center gap-1.5 whitespace-nowrap bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-2.5 sm:px-3 rounded-lg text-xs shadow-2xs transition-colors tracking-tight"
+                className="flex min-h-11 items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-3 py-1.5 rounded-lg text-xs shadow-2xs transition-colors tracking-tight"
                 title="Go to Dashboard"
               >
                 <LayoutDashboard className="w-3.5 h-3.5" />
-                <span className="hidden md:inline">Dashboard ({user.role})</span>
-                <span className="md:hidden">Dashboard</span>
+                <span>Dashboard</span>
               </Link>
 
               <button
                 onClick={logout}
-                className="flex min-h-11 min-w-11 lg:min-h-9 items-center justify-center gap-1 px-2.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg text-xs font-bold transition-colors cursor-pointer border border-rose-200"
+                className="flex min-h-11 min-w-11 items-center justify-center gap-1 px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg text-xs font-bold transition-colors cursor-pointer border border-rose-200"
+                title="Logout"
                 aria-label="Logout"
               >
                 <LogOut className="w-3.5 h-3.5 text-rose-600" />
-                <span className="hidden md:inline">Logout</span>
+                <span className="hidden sm:inline">Logout</span>
               </button>
             </div>
           ) : (
-            <div className={`${showSecondaryControls ? "hidden sm:flex" : "flex"} items-center gap-2`}>
+            <div className="hidden sm:flex items-center gap-2">
               <Link
                 href="/login"
-                className="flex min-h-11 lg:min-h-9 items-center gap-1 text-xs font-bold text-gray-700 hover:text-green-600 bg-gray-100 hover:bg-gray-200 px-3 rounded-lg transition-colors cursor-pointer"
+                className="flex min-h-11 items-center gap-1 text-xs font-bold text-gray-700 hover:text-green-600 bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-lg transition-colors cursor-pointer"
               >
                 <User className="w-3.5 h-3.5 text-gray-500" />
                 <span className="tracking-tight">LOGIN</span>
               </Link>
 
-              {showSecondaryControls && (
-                <Link
-                  href="/login?role=TECHNICIAN"
-                  className="hidden sm:flex items-center gap-1 bg-slate-900 hover:bg-slate-800 text-emerald-400 font-extrabold px-3 py-1.5 rounded-lg text-xs shadow-2xs transition-colors tracking-tight border border-slate-800"
-                  title="Open Technician Portal Login"
-                >
-                  <Wrench className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>Tech Portal</span>
-                </Link>
-              )}
+              <Link
+                href="/login?role=TECHNICIAN"
+                className="hidden sm:flex min-h-11 items-center gap-1 bg-slate-900 hover:bg-slate-800 text-emerald-400 font-extrabold px-3 py-1.5 rounded-lg text-xs shadow-2xs transition-colors tracking-tight border border-slate-800"
+                title="Open Technician Portal Login"
+              >
+                <Wrench className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Tech Portal</span>
+              </Link>
             </div>
           )}
         </div>
@@ -250,7 +284,7 @@ export const Navbar = ({
 
       {/* Mobile Navigation Drawer Overlay */}
       {isMobileMenuOpen && (
-        <div id={mobileMenuId} className={`fixed inset-0 z-50 flex ${hideMobileMenu}`}>
+        <div className="fixed inset-0 z-50 flex xl:hidden">
           {/* Backdrop */}
           <div
             className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200"
@@ -258,7 +292,7 @@ export const Navbar = ({
           />
 
           {/* Mobile Side Drawer Content */}
-          <div className="relative w-80 max-w-[85vw] bg-white h-full shadow-2xl flex flex-col z-50 animate-in slide-in-from-left duration-250 overflow-y-auto">
+          <div ref={drawerRef} id="mobile-navigation" role="dialog" aria-modal="true" aria-label="Navigation menu" className="relative w-80 max-w-[90vw] bg-white h-dvh shadow-2xl flex flex-col z-50 animate-in slide-in-from-left duration-250 overflow-y-auto overscroll-contain">
             
             {/* Drawer Header */}
             <div className="p-4 border-b border-gray-800 flex items-center justify-between bg-slate-950 text-white">
@@ -274,7 +308,8 @@ export const Navbar = ({
               <button
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="p-1.5 rounded-full hover:bg-slate-800 text-gray-400 hover:text-white transition-colors cursor-pointer"
-                aria-label="Close menu"
+                title="Close Menu"
+                aria-label="Close navigation menu"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -294,7 +329,8 @@ export const Navbar = ({
                       setIsMobileMenuOpen(false);
                     }
                   }}
-                  className="flex-1 min-w-0 px-3 py-2 text-xs text-gray-800 focus:outline-hidden font-medium"
+                  aria-label="Search services"
+                  className="min-w-0 flex-1 px-3 py-2.5 text-sm text-gray-800 focus:outline-hidden font-medium"
                 />
                 <button
                   onClick={() => {
@@ -334,7 +370,7 @@ export const Navbar = ({
                   </button>
                 </div>
               ) : (
-                <div className={`grid gap-2 ${showSecondaryControls ? "grid-cols-2" : "grid-cols-1"}`}>
+                <div className="grid grid-cols-2 gap-2">
                   <Link
                     href="/login"
                     onClick={() => setIsMobileMenuOpen(false)}
@@ -343,16 +379,14 @@ export const Navbar = ({
                     <User className="w-3.5 h-3.5" />
                     <span>LOGIN</span>
                   </Link>
-                  {showSecondaryControls && (
-                    <Link
-                      href="/login?role=TECHNICIAN"
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className="py-2.5 px-3 bg-slate-900 hover:bg-slate-800 text-emerald-400 rounded-lg text-xs font-black flex items-center justify-center gap-1.5 shadow-2xs border border-slate-800"
-                    >
-                      <Wrench className="w-3.5 h-3.5 text-emerald-400" />
-                      <span>Tech Portal</span>
-                    </Link>
-                  )}
+                  <Link
+                    href="/login?role=TECHNICIAN"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="py-2.5 px-3 bg-slate-900 hover:bg-slate-800 text-emerald-400 rounded-lg text-xs font-black flex items-center justify-center gap-1.5 shadow-2xs border border-slate-800"
+                  >
+                    <Wrench className="w-3.5 h-3.5 text-emerald-400" />
+                    <span>Tech Portal</span>
+                  </Link>
                 </div>
               )}
             </div>
@@ -389,9 +423,15 @@ export const Navbar = ({
                   return (
                     <button
                       key={item}
-                      onClick={() => navigate(item)}
+                      onClick={() => {
+                        setActiveTab(item);
+                        if (item === "HOME" || item === "ALL SERVICES") {
+                          onSelectCategory("ALL");
+                        }
+                        setIsMobileMenuOpen(false);
+                      }}
                       aria-current={isActive ? "page" : undefined}
-                      className={`w-full text-left px-3 py-2.5 rounded-lg text-xs font-bold transition-all flex items-center justify-between cursor-pointer ${
+                      className={`w-full min-h-11 text-left px-3 py-2.5 rounded-lg text-xs font-bold transition-all flex items-center justify-between cursor-pointer ${
                         isActive
                           ? "bg-green-600 text-white shadow-xs"
                           : "text-gray-700 hover:bg-gray-100 hover:text-green-600"
@@ -411,7 +451,7 @@ export const Navbar = ({
                 <RopePullingDevBadge />
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 {!isAuthenticated ? (
                   <div className="flex items-center gap-3">
                     <a

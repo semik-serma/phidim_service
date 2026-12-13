@@ -1,12 +1,13 @@
+import { djangoFetch, djangoBrowserUrl, resolveDjangoPage } from "../lib/djangoClient.js";
+import { DJANGO_PUBLIC_URL as DJANGO_API_BASE_URL } from "../lib/djangoApi.js";
 /**
  * Django API Comment Service for Phidim Service
  * Connects Next.js comment section with Django REST Framework backend
  */
 
-import { triggerBackendWarning, BACKEND_READY } from "@/lib/backendWarning";
+import { triggerBackendWarning, BACKEND_READY } from "../lib/backendWarning.js";
 
-export const DJANGO_API_BASE_URL =
-  process.env.NEXT_PUBLIC_DJANGO_API_URL || "http://127.0.0.1:8000";
+export { DJANGO_API_BASE_URL };
 
 function formatRelativeTime(dateString) {
   if (!dateString) return "Just now";
@@ -29,166 +30,164 @@ function formatRelativeTime(dateString) {
   }
 }
 
+export function normalizeDjangoReply(reply) {
+  const author = reply.author || (typeof reply.user === "object" ? reply.user : null) || {};
+  const name = [author.first_name, author.last_name].filter(Boolean).join(" ");
+  return {
+    id: `django-rep-${reply.id}`,
+    djangoId: reply.id,
+    author: {
+      id: author.id ?? reply.user,
+      username: author.username || "member",
+      name: author.displayName || author.name || name || author.username || "Community Member",
+      avatarUrl: djangoBrowserUrl(author.avatarUrl || author.avatar || (typeof author.profile === "string" ? author.profile : null) || "") || "/logo.png",
+      role: author.role || "Member",
+    },
+    translations: { Nepali: reply.reply ?? reply.text, English: reply.reply ?? reply.text },
+    text: reply.reply ?? reply.text,
+    likes: reply.likes || 0,
+    createdAt: formatRelativeTime(reply.created_at),
+    rawCreatedAt: reply.created_at,
+  };
+}
+
 export function normalizeDjangoComment(c) {
   if (!c) return null;
+  const author = c.author || (typeof c.user === "object" ? c.user : null) || {};
+  const scalarUser = typeof c.user === "string" ? c.user : "";
+  const content = c.content ?? c.text ?? "";
   return {
     id: `django-cmt-${c.id}`,
     djangoId: c.id,
     author: {
-      id: c.author?.id,
-      username: c.author?.username || "member",
-      name: c.author?.name || "Community Member",
-      avatarUrl: c.author?.avatarUrl || "/dhanraj.png",
-      role: c.author?.role || "Verified Customer",
+      id: author.id ?? (typeof c.user === "number" ? c.user : null),
+      username: author.username || scalarUser || "member",
+      name: author.displayName || author.name || author.username || scalarUser || "Community Member",
+      avatarUrl: djangoBrowserUrl(author.avatarUrl || author.avatar || "") || "/logo.png",
+      role: author.role || "Member",
     },
     translations: {
-      Nepali: c.text,
-      English: c.text,
+      Nepali: content,
+      English: content,
     },
-    text: c.text,
+    text: content,
     likes: c.likes || 0,
     dislikes: 0,
     createdAt: formatRelativeTime(c.created_at),
     rawCreatedAt: c.created_at,
     isCardStyle: true,
-    replies: (c.replies || []).map((r) => ({
-      id: `django-rep-${r.id}`,
-      djangoId: r.id,
-      author: {
-        id: r.author?.id,
-        username: r.author?.username || "member",
-        name: r.author?.name || "Community Member",
-        avatarUrl: r.author?.avatarUrl || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80",
-        role: r.author?.role || "Verified Customer",
-      },
-      translations: {
-        Nepali: r.reply || r.text,
-        English: r.reply || r.text,
-      },
-      text: r.reply || r.text,
-      likes: 0,
-      createdAt: formatRelativeTime(r.created_at),
-    })),
+    replies: (Array.isArray(c.replies) ? c.replies : []).map(normalizeDjangoReply),
   };
 }
 
 /**
  * Fetch all comments from Django backend
  */
-export async function fetchDjangoComments(articleId = null) {
-  try {
-    const url = articleId
-      ? `${DJANGO_API_BASE_URL}/comments/?article=${articleId}`
-      : `${DJANGO_API_BASE_URL}/comments/`;
-
-    const res = await fetch(url, {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
+export async function fetchDjangoComments(articleId, { signal, token = readAccessToken(), fetchImpl = djangoFetch, baseUrl = DJANGO_API_BASE_URL } = {}) {
+  if (!articleId) throw new Error("An article is required to load comments.");
+  const base = new URL(baseUrl.replace(/\/+$/, "") + "/");
+  let url = new URL("comments/", base);
+  url.searchParams.set("article", String(articleId));
+  const visited = new Set();
+  const comments = [];
+  while (url) {
+    if (visited.has(url.href)) throw new Error("Repeated comments pagination URL");
+    visited.add(url.href);
+    const response = await fetchImpl(url.href, {
+      signal,
+      cache: "no-store",
+      headers: { Accept: "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) },
     });
-
-    if (!res.ok) {
-      throw new Error(`Django API error: ${res.status}`);
-    }
-
-    const data = await res.json();
-    const commentList = Array.isArray(data) ? data : data.results || [];
-    return commentList.map(normalizeDjangoComment);
-  } catch (error) {
-    console.warn("Failed to fetch comments from Django backend:", error?.message);
-    return null;
+    if (!response.ok) throw new Error("Unable to load comments (" + response.status + ")");
+    const data = await response.json();
+    const page = Array.isArray(data) ? data : data?.results;
+    if (!Array.isArray(page)) throw new Error("Invalid comments response");
+    comments.push(...page.filter(c => c && (c.article == null || String(c.article?.id ?? c.article) === String(articleId))));
+    const next = !Array.isArray(data) && data.next ? resolveDjangoPage(data.next, url, base) : null;
+    if (next && next.origin !== base.origin) throw new Error("Unexpected comments pagination origin");
+    if (next) next.searchParams.set("article", String(articleId));
+    url = next;
   }
+  const normalized = comments.map(normalizeDjangoComment);
+  if (!normalized.length) return normalized;
+
+  const repliesByComment = new Map(normalized.map(comment => [
+    String(comment.djangoId), new Map(comment.replies.map(reply => [reply.id, reply])),
+  ]));
+  url = new URL("replies/", base);
+  url.searchParams.set("article", String(articleId));
+  visited.clear();
+  while (url) {
+    if (url.origin !== base.origin || visited.has(url.href)) throw new Error("Invalid replies pagination.");
+    visited.add(url.href);
+    const response = await fetchImpl(url.href, {
+      signal, cache: "no-store", headers: { Accept: "application/json" },
+    });
+    if (visited.size === 1 && [404, 405].includes(response.status)) break;
+    if (!response.ok) throw new Error("Unable to load replies (" + response.status + ")");
+    const data = await response.json();
+    const page = Array.isArray(data) ? data : data?.results;
+    if (!Array.isArray(page)) throw new Error("Invalid replies response.");
+    for (const reply of page) {
+      if (!reply?.id || (reply.article != null && String(reply.article?.id ?? reply.article) !== String(articleId))) continue;
+      const replies = repliesByComment.get(String(reply.comment?.id ?? reply.comment));
+      if (replies) replies.set(`django-rep-${reply.id}`, normalizeDjangoReply(reply));
+    }
+    url = !Array.isArray(data) && data.next ? resolveDjangoPage(data.next, url, base) : null;
+    if (url) url.searchParams.set("article", String(articleId));
+  }
+  return normalized.map(comment => ({ ...comment, replies: [...repliesByComment.get(String(comment.djangoId)).values()] }));
 }
 
-/**
- * Post a new comment to Django backend
- */
-export async function postDjangoComment({ text, articleId = 1, userId = null }) {
-  if (!BACKEND_READY) {
-    triggerBackendWarning();
-    return null;
+function readAccessToken() {
+  if (typeof document === "undefined") return "";
+  const cookie = document.cookie.split(";").map(part => part.trim()).find(part => part.startsWith("phidim_access_token="));
+  return cookie ? cookie.slice("phidim_access_token=".length) : "";
+}
+
+export async function postDjangoComment({ text, articleId, token, signal, fetchImpl = djangoFetch, baseUrl = DJANGO_API_BASE_URL }) {
+  const trimmed = typeof text === "string" ? text.trim() : "";
+  if (!trimmed) throw new Error("Please enter a comment.");
+  if (!/^[1-9]\d*$/.test(String(articleId ?? ""))) throw new Error("An article is required to comment.");
+  const response = await fetchImpl(baseUrl.replace(/\/+$/, "") + "/comments/", {
+    method: "POST",
+    signal,
+    headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) },
+    body: JSON.stringify({ article: Number(articleId), text: trimmed }),
+  });
+  if (!response.ok) {
+    const data = await response.json().catch(() => null);
+    const detail = data && Object.entries(data).map(([key, value]) => key + ": " + (Array.isArray(value) ? value.join(" ") : String(value))).join("; ");
+    throw new Error(response.status === 401 ? "Your session expired. Please sign in again." : detail || "Unable to post comment (" + response.status + "). Please try again.");
   }
-  try {
-    const payload = {
-      text,
-      article: articleId || 1,
-    };
-    if (userId) payload.user = userId;
-
-    const res = await fetch(`${DJANGO_API_BASE_URL}/comments/`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(payload),
-    });
-
-    if (!res.ok) {
-      const errData = await res.json().catch(() => ({}));
-      throw new Error(`Failed to post comment: ${JSON.stringify(errData)}`);
-    }
-
-    const created = await res.json();
-    return normalizeDjangoComment(created);
-  } catch (error) {
-    console.error("Error posting comment to Django:", error);
-    throw error;
-  }
+  const created = await response.json();
+  if (!created?.id || typeof (created.content ?? created.text) !== "string") throw new Error("The server returned an invalid comment. Refresh comments before retrying.");
+  return normalizeDjangoComment(created);
 }
 
 /**
  * Post a reply to a comment on Django backend
  */
-export async function postDjangoReply({ commentDjangoId, replyText, articleId = 1, userId = null }) {
-  if (!BACKEND_READY) {
-    triggerBackendWarning();
-    return null;
+export async function postDjangoReply({ commentDjangoId, replyText, articleId, token = readAccessToken(), signal, fetchImpl = djangoFetch, baseUrl = DJANGO_API_BASE_URL }) {
+  const trimmed = typeof replyText === "string" ? replyText.trim() : "";
+  if (!trimmed) throw new Error("Please enter a reply.");
+  if (!/^[1-9]\d*$/.test(String(articleId ?? ""))) throw new Error("An article is required to reply.");
+  if (!/^[1-9]\d*$/.test(String(commentDjangoId ?? ""))) throw new Error("A saved comment is required to reply.");
+  if (!token) throw new Error("Please sign in again to reply.");
+  const response = await fetchImpl(baseUrl.replace(/\/+$/, "") + "/replies/", {
+    method: "POST",
+    signal,
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+    body: JSON.stringify({ article: Number(articleId), comment: Number(commentDjangoId), reply: trimmed }),
+  });
+  if (!response.ok) {
+    const data = await response.json().catch(() => null);
+    const detail = data && Object.entries(data).map(([key, value]) => key + ": " + (Array.isArray(value) ? value.join(" ") : String(value))).join("; ");
+    throw new Error(response.status === 401 ? "Your session expired. Please sign in again." : detail || "Unable to post reply (" + response.status + "). Please try again.");
   }
-  try {
-    const payload = {
-      comment: commentDjangoId,
-      reply: replyText,
-      article: articleId || 1,
-    };
-    if (userId) payload.user = userId;
-
-    const res = await fetch(`${DJANGO_API_BASE_URL}/replies/`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(payload),
-    });
-
-    if (!res.ok) {
-      const errData = await res.json().catch(() => ({}));
-      throw new Error(`Failed to post reply: ${JSON.stringify(errData)}`);
-    }
-
-    const created = await res.json();
-    return {
-      id: `django-rep-${created.id}`,
-      djangoId: created.id,
-      author: {
-        id: created.author?.id,
-        username: created.author?.username || "member",
-        name: created.author?.name || "Community Member",
-        avatarUrl: created.author?.avatarUrl || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80",
-        role: created.author?.role || "Verified Customer",
-      },
-      translations: {
-        Nepali: created.reply || created.text,
-        English: created.reply || created.text,
-      },
-      text: created.reply || created.text,
-      likes: 0,
-      createdAt: "Just now",
-    };
-  } catch (error) {
-    console.error("Error posting reply to Django:", error);
-    throw error;
-  }
+  const created = await response.json();
+  if (!created?.id || typeof created.reply !== "string") throw new Error("The server returned an invalid reply. Refresh comments before retrying.");
+  return normalizeDjangoReply(created);
 }
 
 /**
@@ -200,7 +199,7 @@ export async function likeDjangoComment(commentDjangoId, action = "like") {
     return null;
   }
   try {
-    const res = await fetch(`${DJANGO_API_BASE_URL}/comments/${commentDjangoId}/like/`, {
+    const res = await djangoFetch(`${DJANGO_API_BASE_URL}/comments/${commentDjangoId}/like/`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

@@ -1,12 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { Search, Heart, User, Eye, Globe, ExternalLink, LayoutDashboard, LogOut, Wrench } from "lucide-react";
 import { FaYoutube, FaFacebookF, FaLinkedinIn } from "react-icons/fa6";
 import { SERVICE_CATEGORIES } from "../data/services";
 import { formatCount } from "../utils/formatCount";
 import { useAuth } from "@/context/AuthContext";
 import { RopePullingDevBadge } from "./RopePullingDevBadge";
+
+const STORAGE_KEY = "phidim_service_categories";
 
 export const Header = ({
   searchQuery,
@@ -18,6 +21,45 @@ export const Header = ({
   onSearchSubmit
 }) => {
   const { user, isAuthenticated, logout } = useAuth();
+  const [categories, setCategories] = useState(SERVICE_CATEGORIES);
+
+  const loadCategoriesFromStorage = () => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return;
+
+      // Only keep active categories, normalize to { id, name } shape
+      const normalized = parsed
+        .filter((cat) => cat?.is_active !== false && cat?.name)
+        .map((cat) => ({
+          id: cat.id,
+          name: cat.name,
+        }));
+
+      if (normalized.length > 0) {
+        setCategories(normalized);
+      }
+    } catch (err) {
+      console.error("Failed to parse service categories from localStorage:", err);
+    }
+  };
+
+  useEffect(() => {
+    loadCategoriesFromStorage();
+
+    // Keep in sync if another tab/component updates localStorage
+    const handleStorageChange = (e) => {
+      if (e.key === STORAGE_KEY) {
+        loadCategoriesFromStorage();
+      }
+    };
+
+    window.addEventListener("storage", handleStorageChange);
+    return () => window.removeEventListener("storage", handleStorageChange);
+  }, []);
 
   const handleKeyDown = (e) => {
     if (e.key === "Enter" && onSearchSubmit) {
@@ -27,10 +69,10 @@ export const Header = ({
 
   return (
     <header className="font-navbar bg-white border-b border-gray-200 py-2.5 sm:py-3 px-3 sm:px-4 md:px-6" data-navbar="true">
-      <div className="max-w-[1700px] mx-auto flex flex-col md:flex-row items-center justify-between md:justify-center gap-4 md:gap-[clamp(1rem,calc(23vw-180px),150px)]">
-        
+      <div className="max-w-[1700px] mx-auto grid grid-cols-1 items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto] xl:grid-cols-[auto_minmax(0,1fr)_auto] xl:gap-6">
+
         {/* Brand Logo - Desktop & Tablet */}
-        <div className="hidden md:flex items-center gap-2 cursor-pointer select-none shrink-0" onClick={() => setSelectedCategory("ALL")}>
+        <button type="button" className="flex min-w-0 items-center gap-2 cursor-pointer select-none text-left" onClick={() => setSelectedCategory("ALL")} aria-label="Phidim Service home">
           <div className="relative w-9 h-9 md:w-10 md:h-10 rounded-full overflow-hidden border-2 border-green-500/80 shadow-xs hover:scale-105 transition-transform bg-slate-950 p-0.5 shrink-0">
             <img
               src="/logo.png"
@@ -46,10 +88,10 @@ export const Header = ({
               Panchthar • Koshi • Nepal
             </p>
           </div>
-        </div>
+        </button>
 
         {/* Search Bar Container */}
-        <div className="flex-1 min-w-0 w-full max-w-full md:max-w-xl lg:max-w-2xl">
+        <div className="w-full min-w-0 sm:col-span-2 sm:row-start-2 xl:col-span-1 xl:col-start-2 xl:row-start-1">
           <div className="flex items-center border-2 border-gray-300 rounded-lg overflow-hidden focus-within:border-green-600 focus-within:ring-2 focus-within:ring-green-600/20 transition-all bg-white shadow-xs">
             <input
               type="text"
@@ -57,16 +99,18 @@ export const Header = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={handleKeyDown}
-              className="flex-1 min-w-0 px-3.5 py-2 text-xs sm:text-sm text-gray-800 focus:outline-hidden font-medium"
+              aria-label="Search services"
+              className="min-w-0 flex-1 px-3 py-2.5 text-sm text-gray-800 focus:outline-hidden font-medium"
             />
-            <div className="hidden sm:block min-w-0 max-w-[40%] shrink-0 border-l border-gray-200 bg-gray-50 px-2.5 py-1.5">
+            <div className="hidden md:block shrink-0 border-l border-gray-200 bg-gray-50 px-2.5 py-1.5">
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="max-w-full bg-transparent text-xs text-gray-700 font-bold focus:outline-hidden cursor-pointer py-0.5 uppercase"
+                aria-label="Service category"
+                className="w-32 2xl:w-40 bg-transparent text-xs text-gray-700 font-bold focus:outline-hidden cursor-pointer py-0.5 uppercase"
               >
                 <option value="ALL">ALL SERVICES</option>
-                {SERVICE_CATEGORIES.filter((c) => c.id !== "all").map((cat) => (
+                {categories.map((cat) => (
                   <option key={cat.id} value={cat.name}>
                     {cat.name}
                   </option>
@@ -84,8 +128,8 @@ export const Header = ({
           </div>
         </div>
 
-        {/* Social Links, Visitor Counter & Portfolio - Tight padding & gaps */}
-        <div className="flex items-center gap-1.5 sm:gap-2 w-full md:w-auto justify-between md:justify-end shrink-0">
+        {/* Social Links, Visitor Counter & Portfolio */}
+        <div className="hidden sm:flex items-center gap-2 justify-end sm:col-start-2 sm:row-start-1 xl:col-start-3">
           <div className="flex items-center gap-2 sm:gap-2.5">
             {!isAuthenticated && (
               <div className="hidden lg:flex items-center gap-2 sm:gap-2.5">
@@ -119,7 +163,7 @@ export const Header = ({
               </div>
             )}
 
-            {/* View Counter Badge - Compact */}
+            {/* View Counter Badge */}
             <div className="hidden sm:flex items-center gap-1 bg-blue-50 border border-blue-200 text-blue-900 px-2 py-0.5 rounded-full text-[11px] font-black shadow-2xs" title="Total Visitor Count">
               <Eye className="w-3 h-3 text-blue-600 animate-pulse shrink-0" />
               <span>{formatCount(visitorCount)} Views</span>
@@ -128,11 +172,9 @@ export const Header = ({
             {/* Developer Portfolio with Animated Rope-Pulling Character */}
             <RopePullingDevBadge />
           </div>
-
         </div>
 
       </div>
     </header>
   );
 };
-

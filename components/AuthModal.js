@@ -4,7 +4,7 @@ import { useAuth } from "@/context/AuthContext";
 import { triggerBackendWarning, BACKEND_READY } from "@/lib/backendWarning";
 
 export const AuthModal = ({ isOpen, onClose }) => {
-  const { login, register, loginWithGoogle } = useAuth();
+  const { login, loginWithGoogle } = useAuth();
   const [mode, setMode] = useState("LOGIN");
   const [role, setRole] = useState("USER"); // 'USER' | 'ADMIN'
   const [showAdminMenu, setShowAdminMenu] = useState(false);
@@ -27,7 +27,8 @@ export const AuthModal = ({ isOpen, onClose }) => {
     } else if (mode === "LOGIN") {
       await login({ emailOrPhone, password, role: "USER" });
     } else {
-      await register({ name: "Customer User", email: emailOrPhone, phone: emailOrPhone, password, role: "USER" });
+      window.location.assign("/register");
+      return;
     }
     onClose();
   };
@@ -43,7 +44,7 @@ export const AuthModal = ({ isOpen, onClose }) => {
       <div onClick={onClose} className="fixed inset-0 bg-black/60 backdrop-blur-xs animate-in fade-in" />
 
       {/* Modal Dialog */}
-      <div className="relative w-full max-w-md max-h-[calc(100dvh-2rem)] bg-white rounded-2xl shadow-2xl overflow-y-auto z-10 animate-in zoom-in-95 duration-200 border border-gray-100">
+      <div className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden z-10 animate-in zoom-in-95 duration-200 border border-gray-100">
         
         <div className="p-6 bg-slate-900 text-white flex items-center justify-between relative">
           <div>
@@ -182,14 +183,7 @@ export const AuthModal = ({ isOpen, onClose }) => {
             {role !== "ADMIN" && (
               <button
                 type="button"
-                onClick={() => {
-                  if (!BACKEND_READY) {
-                    triggerBackendWarning();
-                    return;
-                  }
-                  loginWithGoogle("USER");
-                  onClose();
-                }}
+                onClick={loginWithGoogle}
                 className="w-full py-2.5 bg-white border border-gray-300 hover:bg-gray-50 text-gray-800 font-bold text-xs rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
               >
                 <svg className="w-4 h-4" viewBox="0 0 24 24">

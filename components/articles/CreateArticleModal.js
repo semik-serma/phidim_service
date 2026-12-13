@@ -59,7 +59,7 @@ export function CreateArticleModal({ isOpen, onClose, onPublish }) {
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }}
-        className="relative w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl viewport-dialog"
+        className="relative w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden my-8"
       >
         {/* Modal Header */}
         <div className="flex items-center justify-between p-6 bg-gradient-to-r from-slate-900 to-emerald-950 text-white border-b border-emerald-900/40">
@@ -81,7 +81,7 @@ export function CreateArticleModal({ isOpen, onClose, onPublish }) {
         </div>
 
         {/* Modal Form */}
-        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-6">
+        <form onSubmit={handleSubmit} className="p-6 space-y-6 max-h-[75vh] overflow-y-auto">
           {/* Title */}
           <div className="space-y-1.5">
             <label className="block text-xs font-extrabold text-slate-900 dark:text-white">

@@ -105,9 +105,9 @@ export function ActiveJobAndChecklist({
         <div className="w-16 h-16 rounded-3xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 mx-auto flex items-center justify-center">
           <Zap size={32} />
         </div>
-        <h3 className="text-lg font-black text-slate-900 dark:text-white">No Active Job Currently</h3>
+        <h3 className="text-lg font-black text-slate-900 dark:text-white">No Active Bookings</h3>
         <p className="text-xs text-slate-500 max-w-md mx-auto">
-          Accept a job request from the list above to launch the real-time job control center, OTP customer verification, photo uploader, and service checklist.
+          You have no active bookings at the moment.
         </p>
       </div>
     );
@@ -129,7 +129,7 @@ export function ActiveJobAndChecklist({
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
-                Active Job Control Center
+                My Bookings
               </h3>
               <span className="px-2.5 py-0.5 rounded-full bg-emerald-500 text-white font-mono font-bold text-xs">
                 {activeJob.id}
@@ -222,8 +222,8 @@ export function ActiveJobAndChecklist({
               Ask customer <strong>{activeJob.customerName}</strong> for the 4-digit start PIN provided in their app booking receipt.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="grid w-full max-w-48 grid-cols-4 gap-2">
+            <div className="flex items-center gap-3">
+              <div className="flex gap-2 flex-1 max-w-[200px]">
                 {otpDigits.map((digit, idx) => (
                   <input
                     key={idx}
@@ -237,7 +237,7 @@ export function ActiveJobAndChecklist({
                       setOtpDigits(next);
                     }}
                     disabled={isOtpVerified}
-                    className="w-full min-w-0 h-11 text-center font-mono font-black text-lg rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-emerald-800 text-slate-900 dark:text-white shadow-inner focus:ring-2 focus:ring-emerald-500 outline-none"
+                    className="w-10 h-11 text-center font-mono font-black text-lg rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-emerald-800 text-slate-900 dark:text-white shadow-inner focus:ring-2 focus:ring-emerald-500 outline-none"
                   />
                 ))}
               </div>

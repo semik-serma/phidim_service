@@ -11,13 +11,14 @@ import {
   Home,
   ChevronRight,
   Sparkles,
-  ArrowRight
+  ArrowRight,
+  Rocket
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { triggerBackendWarning, BACKEND_READY } from "@/lib/backendWarning";
 
 export const AuthPage = ({ onNavigateHome, initialRole = "USER" }) => {
-  const { login, register, isLoading } = useAuth();
+  const { login, isLoading } = useAuth();
   const [role, setRole] = useState(initialRole);
   const [mode, setMode] = useState("LOGIN");
   const [userContact, setUserContact] = useState("");
@@ -45,10 +46,7 @@ export const AuthPage = ({ onNavigateHome, initialRole = "USER" }) => {
           window.location.href = acc?.dashboardPath || "/user/dashboard";
         }
       } else {
-        const acc = await register({ name: userName || "Customer User", email: userContact, phone: userContact, password: userPassword, role: "USER" });
-        if (typeof window !== "undefined") {
-          window.location.href = acc?.dashboardPath || "/user/dashboard";
-        }
+        window.location.assign("/register");
       }
     } catch (err) {
       console.error("User auth error:", err);
@@ -70,19 +68,8 @@ export const AuthPage = ({ onNavigateHome, initialRole = "USER" }) => {
           window.location.href = acc?.dashboardPath || "/technician/dashboard";
         }
       } else {
-        const cleanEmail = techIdOrPhone.includes("@")
-          ? techIdOrPhone
-          : `${techIdOrPhone.toLowerCase().replace(/[^a-z0-9]/g, "")}@phidim.np`;
-        const acc = await register({
-          name: techFullName || "Field Technician",
-          email: cleanEmail,
-          phone: techIdOrPhone,
-          password: techPassword,
-          role: "TECHNICIAN",
-        });
-        if (typeof window !== "undefined") {
-          window.location.href = acc?.dashboardPath || "/technician/dashboard";
-        }
+        window.location.assign("/register");
+        return;
       }
       setTechLoggedIn(true);
     } catch (err) {
@@ -402,7 +389,7 @@ export const AuthPage = ({ onNavigateHome, initialRole = "USER" }) => {
                       href="/technician-dashboard"
                       className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs px-4 py-2 rounded-xl shadow-lg transition-transform hover:scale-105"
                     >
-                      🚀 Open Full Technician Dashboard UI
+                      <Rocket aria-hidden="true" className="inline-block w-[1em] h-[1em] align-[-0.125em]" /> Open Full Technician Dashboard UI
                     </a>
                     <span className="bg-green-500 text-slate-950 text-xs font-black px-3 py-1 rounded-full uppercase tracking-wider">
                       ONLINE ON DUTY
