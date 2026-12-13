@@ -183,14 +183,7 @@ export const AuthModal = ({ isOpen, onClose }) => {
             {role !== "ADMIN" && (
               <button
                 type="button"
-                onClick={() => {
-                  if (!BACKEND_READY) {
-                    triggerBackendWarning();
-                    return;
-                  }
-                  loginWithGoogle("USER");
-                  onClose();
-                }}
+                onClick={loginWithGoogle}
                 className="w-full py-2.5 bg-white border border-gray-300 hover:bg-gray-50 text-gray-800 font-bold text-xs rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
               >
                 <svg className="w-4 h-4" viewBox="0 0 24 24">

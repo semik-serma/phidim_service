@@ -335,20 +335,6 @@ export default function LoginPage() {
     }
   };
 
-  const handleGoogleSignIn = async () => {
-    setIsSubmitting(true);
-    setServerError('');
-    try {
-      await loginWithGoogle('USER');
-    } catch (err) {
-      const msg = err?.message || 'Google sign-in hit an unexpected error. Please try again.';
-      setServerError(msg);
-      toast.error(msg);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   return (
     <div className="min-h-screen flex flex-col lg:flex-row font-sans bg-[#f4f8f6]">
       {/* LEFT: Brand showcase (desktop only) */}
@@ -851,21 +837,12 @@ export default function LoginPage() {
 
               <button
                 type="button"
-                onClick={handleGoogleSignIn}
+                onClick={loginWithGoogle}
                 disabled={isSubmitting}
                 className="w-full h-[52px] rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-900 text-xs font-bold flex items-center justify-center gap-3 transition-all shadow-xs cursor-pointer disabled:opacity-75 relative overflow-hidden group"
               >
-                {isSubmitting ? (
-                  <span className="flex items-center gap-2 text-emerald-600 font-bold">
-                    <span className="w-4 h-4 border-2 border-emerald-600/40 border-t-emerald-600 rounded-full animate-spin" />
-                    <span>Connecting with Google...</span>
-                  </span>
-                ) : (
-                  <>
-                    <GoogleIcon className="w-5 h-5 transition-transform group-hover:scale-110 shrink-0" />
-                    <span>Continue with Google</span>
-                  </>
-                )}
+                <GoogleIcon className="w-5 h-5 transition-transform group-hover:scale-110 shrink-0" />
+                <span>Continue with Google</span>
               </button>
             </>
           )}

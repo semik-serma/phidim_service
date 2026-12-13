@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { BadgeCheck, Mail, MapPin, Phone, Star, UserRound, Wrench } from "lucide-react";
 import { fetchCurrentProfile, updateCurrentProfile } from "@/services/userProfileService";
+import AccountVerification from "./AccountVerification";
 import styles from "./UserDashboardNewUI.module.css";
 
 const EMPTY_FORM = { first_name: "", last_name: "", address: "", phone_number: "" };
@@ -65,6 +66,11 @@ export default function UserProfileTab({ owner }) {
     }
   }
 
+  function markVerified() {
+    setState(value => ({ ...value, profile: { ...value.profile, is_verified: true } }));
+    setMessage("Your account is verified.");
+  }
+
   if (current.loading) return <section className={styles.card}><p className={styles.empty} role="status">Loading profile…</p></section>;
   if (current.error) return <section className={styles.card}><p className={styles.empty} role="alert">{current.error}</p></section>;
   if (!profile) return null;
@@ -73,7 +79,7 @@ export default function UserProfileTab({ owner }) {
   const address = profile.address || profile.profile?.address || "Not provided";
   const phone = profile.phone_number || profile.profile?.phone_number || "Not provided";
   const services = Array.isArray(profile.profile?.services) ? profile.profile.services : [];
-  const verified = Boolean(profile.is_verified);
+  const verified = profile.is_verified === true;
 
   return (
     <section id="profile" aria-labelledby="profile-title" className={`${styles.card} ${styles.profileCard}`}>
@@ -112,6 +118,7 @@ export default function UserProfileTab({ owner }) {
             <div><dt><MapPin size={17} />Address</dt><dd>{address}</dd></div>
             {profile.profile?.rating != null && <div><dt><Star size={17} />Rating</dt><dd>{profile.profile.rating}</dd></div>}
           </dl>
+          {!verified && <AccountVerification key={profile.id} profileId={profile.id} onVerified={markVerified} />}
           {services.length > 0 && (
             <div className={styles.profileServices}>
               <h2><Wrench size={18} />Services</h2>

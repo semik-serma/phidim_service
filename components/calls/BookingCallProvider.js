@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { buildCallSocketUrl, getCallHost, getCallToken } from "@/lib/bookingCallSocket";
+import { BOOKING_REALTIME_ENABLED } from "@/lib/backendConfig";
 import { IncomingCallBanner } from "./IncomingCallBanner";
 import BookingVideoCall from "./BookingVideoCall";
 import styles from "./DemoVideoCall.module.css";
@@ -25,7 +26,7 @@ export function BookingCallProvider({ children }) {
   };
 
   useEffect(() => {
-    if (!user) return;
+    if (!BOOKING_REALTIME_ENABLED || !user) return;
     let disposed = false;
     let retryTimer;
     let connection;

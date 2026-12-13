@@ -55,3 +55,31 @@ export async function updateCurrentProfile(fields, {
   if (!isProfile(profile)) throw new Error("Invalid profile update response. Please refresh and try again.");
   return profile;
 }
+
+async function postVerification(path, payload, fallback, {
+  token = readToken(), baseUrl = API_BASE, fetchImpl = djangoFetch,
+} = {}) {
+  if (!token) throw new Error("Please sign in again to verify your account.");
+
+  const headers = { Authorization: `Bearer ${token}` };
+  if (payload) headers["Content-Type"] = "application/json";
+
+  const response = await fetchImpl(`${baseUrl.replace(/\/+$/, "")}/otp/${path}/`, {
+    method: "POST",
+    headers,
+    body: payload ? JSON.stringify(payload) : undefined,
+    cache: "no-store",
+    redirect: "error",
+  });
+  if (!response.ok) throw new Error(await errorMessage(response, fallback));
+}
+
+export function sendVerificationCode(options) {
+  return postVerification("resend", null, "Unable to send a verification code. Please try again.", options);
+}
+
+export function verifyAccount(code, options) {
+  const otp = code.trim();
+  if (!otp) return Promise.reject(new Error("Enter your verification code."));
+  return postVerification("verify", { otp_value: otp }, "Unable to verify your account. Please check the code and try again.", options);
+}

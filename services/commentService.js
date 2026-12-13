@@ -76,7 +76,7 @@ export function normalizeDjangoComment(c) {
     createdAt: formatRelativeTime(c.created_at),
     rawCreatedAt: c.created_at,
     isCardStyle: true,
-    replies: (c.replies || []).map(normalizeDjangoReply),
+    replies: (Array.isArray(c.replies) ? c.replies : []).map(normalizeDjangoReply),
   };
 }
 
@@ -108,7 +108,35 @@ export async function fetchDjangoComments(articleId, { signal, token = readAcces
     if (next) next.searchParams.set("article", String(articleId));
     url = next;
   }
-  return comments.map(normalizeDjangoComment);
+  const normalized = comments.map(normalizeDjangoComment);
+  if (!normalized.length) return normalized;
+
+  const repliesByComment = new Map(normalized.map(comment => [
+    String(comment.djangoId), new Map(comment.replies.map(reply => [reply.id, reply])),
+  ]));
+  url = new URL("replies/", base);
+  url.searchParams.set("article", String(articleId));
+  visited.clear();
+  while (url) {
+    if (url.origin !== base.origin || visited.has(url.href)) throw new Error("Invalid replies pagination.");
+    visited.add(url.href);
+    const response = await fetchImpl(url.href, {
+      signal, cache: "no-store", headers: { Accept: "application/json" },
+    });
+    if (visited.size === 1 && [404, 405].includes(response.status)) break;
+    if (!response.ok) throw new Error("Unable to load replies (" + response.status + ")");
+    const data = await response.json();
+    const page = Array.isArray(data) ? data : data?.results;
+    if (!Array.isArray(page)) throw new Error("Invalid replies response.");
+    for (const reply of page) {
+      if (!reply?.id || (reply.article != null && String(reply.article?.id ?? reply.article) !== String(articleId))) continue;
+      const replies = repliesByComment.get(String(reply.comment?.id ?? reply.comment));
+      if (replies) replies.set(`django-rep-${reply.id}`, normalizeDjangoReply(reply));
+    }
+    url = !Array.isArray(data) && data.next ? resolveDjangoPage(data.next, url, base) : null;
+    if (url) url.searchParams.set("article", String(articleId));
+  }
+  return normalized.map(comment => ({ ...comment, replies: [...repliesByComment.get(String(comment.djangoId)).values()] }));
 }
 
 function readAccessToken() {
@@ -117,16 +145,15 @@ function readAccessToken() {
   return cookie ? cookie.slice("phidim_access_token=".length) : "";
 }
 
-export async function postDjangoComment({ text, articleId, token = readAccessToken(), signal, fetchImpl = djangoFetch, baseUrl = DJANGO_API_BASE_URL }) {
+export async function postDjangoComment({ text, articleId, token, signal, fetchImpl = djangoFetch, baseUrl = DJANGO_API_BASE_URL }) {
   const trimmed = typeof text === "string" ? text.trim() : "";
   if (!trimmed) throw new Error("Please enter a comment.");
   if (!/^[1-9]\d*$/.test(String(articleId ?? ""))) throw new Error("An article is required to comment.");
-  if (!token) throw new Error("Please sign in again to comment.");
   const response = await fetchImpl(baseUrl.replace(/\/+$/, "") + "/comments/", {
     method: "POST",
     signal,
-    headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-    body: JSON.stringify({ article: String(articleId), content: trimmed }),
+    headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) },
+    body: JSON.stringify({ article: Number(articleId), text: trimmed }),
   });
   if (!response.ok) {
     const data = await response.json().catch(() => null);

@@ -5,17 +5,25 @@ import { createPortal } from "react-dom";
 import { Video, VideoOff, Mic, MicOff, PhoneOff, Maximize2, Minimize2, Volume2, VolumeX, Captions, Signal, ArrowUpRight, X, Check, Headphones } from "lucide-react";
 import styles from "./DemoVideoCall.module.css";
 import { useBookingCall } from "./BookingCallProvider";
+import { BOOKING_REALTIME_ENABLED, BOOKING_REALTIME_NOTICE } from "@/lib/backendConfig";
 
 export function DemoVideoCallButton({ partner, localName = "You", bookingId }) {
   const [open, setOpen] = useState(false);
+  const [showNotice, setShowNotice] = useState(false);
   const trigger = useRef(null);
   const bookingCall = bookingId != null;
+  const unavailable = bookingCall && !BOOKING_REALTIME_ENABLED;
   const bookingCalls = useBookingCall();
   const close = () => { setOpen(false); trigger.current?.focus(); };
   return <>
-    <button ref={trigger} type="button" className={styles.launch} disabled={bookingCall && (!bookingCalls?.connected || bookingCalls?.isCallActive)} onClick={() => bookingCall ? bookingCalls?.startCall({ bookingId, partner, localName }) : setOpen(true)} aria-label="Video Call" title={bookingCall ? (bookingCalls?.connected ? "Request a booking video call" : "Connecting call notifications...") : "Start a demo video call"}>
+    <button ref={trigger} type="button" className={styles.launch} disabled={bookingCall && !unavailable && (!bookingCalls?.connected || bookingCalls?.isCallActive)} onClick={() => {
+      if (unavailable) setShowNotice(true);
+      else if (bookingCall) bookingCalls?.startCall({ bookingId, partner, localName });
+      else setOpen(true);
+    }} aria-label="Video Call">
       <Video size={17} aria-hidden="true" /><span>Video Call</span>
     </button>
+    {unavailable && showNotice && <p role="status">{BOOKING_REALTIME_NOTICE}</p>}
     {open && !bookingCall && createPortal(<DemoVideoCall partner={partner} localName={localName} onClose={close} />, document.body)}
   </>;
 }

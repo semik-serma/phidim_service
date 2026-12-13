@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState, useEffect, useRef, useCallback, useMemo } from "react";
 import socket from "../realtime/client.js";
+import { toast } from "@/components/ui/toast";
 import { fetchWithFailover } from "@/lib/apiClient";
 import { triggerBackendWarning, BACKEND_READY } from "@/lib/backendWarning";
 import { dashboardPathFor, normalizeRole, ROLES } from "@/lib/auth/roles";
@@ -186,11 +187,8 @@ export function AuthProvider({ children }) {
     console.log("👤 Registered realtime user:", user.id);
   }, [user]);
 
-  const loginWithGoogle = useCallback(async () => {
-    if (typeof window === "undefined") return;
-    const url = new URL("/api/auth/google/start", window.location.origin);
-    if (new URLSearchParams(window.location.search).get("redirect") === "/") url.searchParams.set("redirect", "/");
-    window.location.assign(url.toString());
+  const loginWithGoogle = useCallback(() => {
+    toast.info("Google sign-in is currently unavailable", "This feature will be available soon.");
   }, []);
 
   const login = useCallback(

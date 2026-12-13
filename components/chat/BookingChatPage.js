@@ -5,8 +5,17 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { fetchBookings } from "@/services/bookingService";
 import { BookingChatModal } from "./BookingChatModal";
+import BookingRealtimeUnavailable from "@/components/BookingRealtimeUnavailable";
+import { BOOKING_REALTIME_ENABLED } from "@/lib/backendConfig";
 
-export default function BookingChatPage({ bookingId, dashboard }) {
+export default function BookingChatPage(props) {
+  if (!BOOKING_REALTIME_ENABLED) {
+    return <BookingRealtimeUnavailable title="Booking conversation" dashboard={props.dashboard} />;
+  }
+  return <ConnectedBookingChatPage {...props} />;
+}
+
+function ConnectedBookingChatPage({ bookingId, dashboard }) {
   const router = useRouter();
   const { user, isAuthenticated, isLoading } = useAuth();
   const [attempt, setAttempt] = useState(0);

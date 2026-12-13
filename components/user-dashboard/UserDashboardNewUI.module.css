@@ -368,6 +368,12 @@
 .saveButton { border: 1px solid #047857; background: #047857; color: #fff; }
 .cancelButton:disabled, .saveButton:disabled { cursor: default; opacity: 0.65; }
 
+.accountVerification { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
+.accountVerification h2 { margin: 0 0 6px; font-size: 0.95rem; }
+.accountVerification > p:not([role]) { margin: 0 0 16px; color: var(--muted); font-size: 0.875rem; }
+.verificationForm { grid-template-columns: minmax(0, 240px) auto; align-items: end; justify-content: start; }
+.verificationForm .formActions { grid-column: auto; flex-wrap: wrap; justify-content: flex-start; padding-top: 0; }
+
 @media (max-width: 640px) {
   .profileDetails, .profileForm { grid-template-columns: 1fr; }
   .profileCard .cardHeader { align-items: flex-start; flex-wrap: wrap; }

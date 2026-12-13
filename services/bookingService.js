@@ -57,18 +57,28 @@ export async function updateTechnicianBooking(bookingId, status, { token = readT
   return saved;
 }
 
-export async function fetchServiceAreas({ token = readToken(), baseUrl = API_BASE, fetchImpl = djangoFetch, signal } = {}) {
-  if (!token) throw new Error("Please sign in again to load service areas.");
-  const response = await fetchImpl(baseUrl.replace(/\/+$/, "") + "/service-areas/", {
-    signal, cache: "no-store", redirect: "error", headers: { Authorization: "Bearer " + token },
-  });
-  if (!response.ok) throw new Error(await errorMessage(response, "Unable to load service areas. Please retry."));
-  const data = await response.json();
-  const rows = Array.isArray(data) ? data : data?.results;
-  if (!Array.isArray(rows) || rows.some(row => !Number.isInteger(row?.id) || row.id <= 0 || typeof row.name !== "string" || !row.name.trim())) {
-    throw new Error("Invalid service area response.");
+export async function fetchServiceAreas({ token, baseUrl = API_BASE, fetchImpl = djangoFetch, signal } = {}) {
+  let url = new URL(baseUrl.replace(/\/+$/, "") + "/service-areas/");
+  const origin = url.origin;
+  const seen = new Set();
+  const rows = new Map();
+  while (url) {
+    if (url.origin !== origin || seen.has(url.href)) throw new Error("Invalid service area pagination.");
+    seen.add(url.href);
+    const response = await fetchImpl(url.href, {
+      signal, cache: "no-store", redirect: "error",
+      headers: { Accept: "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) },
+    });
+    if (!response.ok) throw new Error(await errorMessage(response, "Unable to load service areas. Please retry."));
+    const data = await response.json();
+    const page = Array.isArray(data) ? data : data?.results;
+    if (!Array.isArray(page) || page.some(row => !Number.isSafeInteger(row?.id) || row.id <= 0 || typeof row.name !== "string" || !row.name.trim())) {
+      throw new Error("Invalid service area response.");
+    }
+    page.forEach(row => rows.set(row.id, row));
+    url = !Array.isArray(data) && data.next ? resolveDjangoPage(data.next, url, baseUrl) : null;
   }
-  return rows;
+  return [...rows.values()];
 }
 
 export async function fetchBookingServices({ token = readToken(), baseUrl = API_BASE, fetchImpl = djangoFetch, signal } = {}) {

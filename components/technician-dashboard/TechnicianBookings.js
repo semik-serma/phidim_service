@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Search, RefreshCw, BriefcaseBusiness, X, Check, Loader2, Share2, MessageSquare } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { DJANGO_WEBSOCKET_URL } from "@/lib/backendConfig";
+import { BOOKING_REALTIME_ENABLED, BOOKING_REALTIME_NOTICE, DJANGO_WEBSOCKET_URL } from "@/lib/backendConfig";
 import { fetchBookings, updateTechnicianBooking } from "@/services/bookingService";
 
 function personName(person, fallback) {
@@ -61,7 +61,7 @@ export function TechnicianBookings() {
   };
 
   useEffect(() => {
-    if (!owner || !shareBooking || !shareConfirmed) return;
+    if (!BOOKING_REALTIME_ENABLED || !owner || !shareBooking || !shareConfirmed) return;
     let active = true;
     let socket;
     let watchId;
@@ -386,6 +386,7 @@ export function TechnicianBookings() {
             <h2 id="share-location-title" className="text-xl font-bold">Share live location</h2>
             <button type="button" autoFocus aria-label="Close location sharing" onClick={closeSharing} className="rounded-full p-2 hover:bg-slate-100 dark:hover:bg-emerald-950"><X size={20} /></button>
           </div>
+          {BOOKING_REALTIME_ENABLED ? <>
           <p className="my-4 text-sm">Confirm location sharing for booking #{shareBooking.id} with {personName(shareBooking.customer, "the customer")}.</p>
           {connectionStatus === "connecting" && <p role="status" className="mb-4 text-sm">Connecting…</p>}
           {connectionStatus === "connected" && <p role="status" className="mb-4 text-sm text-emerald-600">WebSocket connected.</p>}
@@ -394,6 +395,7 @@ export function TechnicianBookings() {
           {connectionStatus === "location-error" && <p role="alert" className="mb-4 text-sm text-rose-600">Unable to access GPS. Enable device location and allow location access on a secure connection, then retry sharing.</p>}
           {connectionStatus === "closed" && <p role="status" className="mb-4 text-sm">Connection closed. You can try again.</p>}
           <button type="button" disabled={connectionStatus === "connecting" || connectionStatus === "connected"} onClick={() => { setConnectionStatus("connecting"); setShareConfirmed(value => Number(value) + 1); }} className="inline-flex rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50">{connectionStatus === "connected" ? "Connected" : connectionStatus === "connecting" ? "Connecting…" : "Confirm location share"}</button>
+          </> : <p role="status" className="my-4 text-sm">{BOOKING_REALTIME_NOTICE}</p>}
         </dialog>
       )}
       {selected && (
