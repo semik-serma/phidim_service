@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import {
   fetchServiceAreas,
-  fetchBookingServices,
+  fetchServicesByArea,
   nepalDateTimeToUTC,
 } from "@/services/bookingService";
 import { searchTechnicians } from "@/services/technicianSearchService";
@@ -364,7 +364,7 @@ export default function TechnicianSearchPage({ initialNotes = "", embedded = fal
   const [areas, setAreas] = useState({ rows: [], loading: true, error: "" });
   const [areaId, setAreaId] = useState("");
   const [areaRetry, setAreaRetry] = useState(0);
-  const [services, setServices] = useState({ rows: [], loading: true, error: "" });
+  const [services, setServices] = useState(null);
   const [serviceId, setServiceId] = useState("");
   const [serviceRetry, setServiceRetry] = useState(0);
   const [results, setResults] = useState({
@@ -378,7 +378,6 @@ export default function TechnicianSearchPage({ initialNotes = "", embedded = fal
   useEffect(() => {
     const controller = new AbortController();
     setAreas({ rows: [], loading: true, error: "" });
-    if (!serviceId) { setAreas({ rows: [], loading: false, error: "" }); return () => controller.abort(); }
     fetchServiceAreas({ signal: controller.signal })
       .then((rows) => {
         if (!controller.signal.aborted)
@@ -393,34 +392,43 @@ export default function TechnicianSearchPage({ initialNotes = "", embedded = fal
           });
       });
     return () => controller.abort();
-  }, [serviceId, areaRetry]);
+  }, [areaRetry]);
 
   useEffect(() => {
+    if (!areaId) return;
     const controller = new AbortController();
-    setServices({ rows: [], loading: true, error: "" });
-    fetchBookingServices({ signal: controller.signal }).then(rows => {
-      if (!controller.signal.aborted) setServices({ rows, loading: false, error: "" });
+    fetchServicesByArea(areaId, { signal: controller.signal }).then(rows => {
+      if (!controller.signal.aborted) setServices({ areaId, rows, error: "" });
     }).catch(err => {
-      if (!controller.signal.aborted) setServices({ rows: [], loading: false, error: err.message || "Unable to load services." });
+      if (!controller.signal.aborted) setServices({ areaId, rows: [], error: err.message || "Unable to load services." });
     });
     return () => controller.abort();
-  }, [serviceRetry]);
+  }, [areaId, serviceRetry]);
   useEffect(() => () => searchRequest.current?.abort(), []);
 
   function clearResults() {
     searchRequest.current?.abort();
     setResults({ status: "idle", rows: [], error: "" });
   }
+
+  function selectArea(value) {
+    clearResults();
+    setDialog(null);
+    setAreaId(value);
+    setServiceId("");
+    setServices(null);
+  }
+
   const area = areas.rows.find((row) => String(row.id) === areaId);
-  const service = services.rows.find(row => String(row.id) === serviceId);
-  const servicesLoading = services.loading;
+  const areaServices = services?.areaId === areaId ? services : null;
+  const service = areaServices?.rows.find(row => String(row.id) === serviceId);
+  const servicesLoading = !!area && !areaServices;
+  const servicesEmpty = areaServices && !areaServices.error && !areaServices.rows.length;
   const canSearch =
     !!area &&
     !!service &&
     !areas.loading &&
-    !areas.error &&
-    !servicesLoading &&
-    !services.error;
+    !areas.error;
   async function search(event) {
     event?.preventDefault();
     if (!canSearch) return;
@@ -466,7 +474,7 @@ export default function TechnicianSearchPage({ initialNotes = "", embedded = fal
             Create Booking
           </h1>
           <p className="mt-3 text-sm text-neutral-400">
-            Select a service, then your service area to find and book a technician.
+            Select your service area, then a service to find and book a technician.
           </p>
         </header>
         <form
@@ -475,26 +483,26 @@ export default function TechnicianSearchPage({ initialNotes = "", embedded = fal
         >
           <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-[1fr_1fr_auto]">
             <div className="space-y-2">
-              <label htmlFor="technician-service" className="block text-sm font-medium">1. Select service</label>
-              <select id="technician-service" required value={serviceId} disabled={servicesLoading || !!services.error}
-                onChange={e => { clearResults(); setDialog(null); setServiceId(e.target.value); setAreaId(""); setAreas({ rows: [], loading: true, error: "" }); }} className={inputClass}>
-                <option value="">{servicesLoading ? "Loading services…" : "Select a service"}</option>
-                {services.rows.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
-              </select>
-              {services.error && <p role="alert" className="text-sm text-red-300">{services.error}</p>}
-              {!servicesLoading && !services.error && !services.rows.length && <p role="status">No services are available.</p>}
-              {(services.error || (!servicesLoading && !services.rows.length)) && <button type="button" onClick={() => { clearResults(); setServiceId(""); setAreaId(""); setServiceRetry(v => v + 1); }} className="text-sm underline">Retry services</button>}
-            </div>
-            <div className="space-y-2">
-              <label htmlFor="technician-area" className="block text-sm font-medium">2. Select service area</label>
-              <select id="technician-area" required value={areaId} disabled={!service || areas.loading || !!areas.error}
-                onChange={e => { clearResults(); setDialog(null); setAreaId(e.target.value); }} className={inputClass}>
-                <option value="">{!service ? "Select a service first" : areas.loading ? "Loading service areas…" : "Select a service area"}</option>
+              <label htmlFor="technician-area" className="block text-sm font-medium">1. Select service area</label>
+              <select id="technician-area" required value={areaId} disabled={areas.loading || !areas.rows.length}
+                onChange={e => selectArea(e.target.value)} className={inputClass}>
+                <option value="">{areas.loading ? "Loading service areas…" : "Select a service area"}</option>
                 {areas.rows.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
               </select>
               {areas.error && <p role="alert" className="text-sm text-red-300">{areas.error}</p>}
-              {service && !areas.loading && !areas.error && !areas.rows.length && <p role="status">No service areas are available.</p>}
-              {service && (areas.error || (!areas.loading && !areas.rows.length)) && <button type="button" onClick={() => { clearResults(); setAreaId(""); setAreaRetry(v => v + 1); }} className="text-sm underline">Retry service areas</button>}
+              {!areas.loading && !areas.error && !areas.rows.length && <p role="status">No service areas are available.</p>}
+              {!areas.loading && !areas.rows.length && <button type="button" onClick={() => setAreaRetry(v => v + 1)} className="text-sm underline">Retry service areas</button>}
+            </div>
+            <div className="space-y-2">
+              <label htmlFor="technician-service" className="block text-sm font-medium">2. Select service</label>
+              <select id="technician-service" required value={serviceId} disabled={!area || !areaServices?.rows.length}
+                onChange={e => { clearResults(); setDialog(null); setServiceId(e.target.value); }} className={inputClass}>
+                <option value="">{!area ? "Select a service area first" : servicesLoading ? "Loading services…" : "Select a service"}</option>
+                {areaServices?.rows.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
+              </select>
+              {areaServices?.error && <p role="alert" className="text-sm text-red-300">{areaServices.error}</p>}
+              {servicesEmpty && <p role="status">No services are available in this area.</p>}
+              {(areaServices?.error || servicesEmpty) && <button type="button" onClick={() => { setServices(null); setServiceRetry(v => v + 1); }} className="text-sm underline">Retry services</button>}
             </div>
             <button
               type="submit"
@@ -520,7 +528,7 @@ export default function TechnicianSearchPage({ initialNotes = "", embedded = fal
               <Search size={28} className="mx-auto mb-4 text-neutral-500" />
               <h2 className="font-medium">Your next repair starts here</h2>
               <p className="mt-2 text-sm text-neutral-400">
-                Select a service and service area, then search for technicians.
+                Select a service area and service, then search for technicians.
               </p>
             </div>
           )}

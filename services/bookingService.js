@@ -57,7 +57,7 @@ export async function updateTechnicianBooking(bookingId, status, { token = readT
   return saved;
 }
 
-export async function fetchServiceAreas({ token, baseUrl = API_BASE, fetchImpl = djangoFetch, signal } = {}) {
+export async function fetchServiceAreas({ token = readToken(), baseUrl = API_BASE, fetchImpl = djangoFetch, signal } = {}) {
   let url = new URL(baseUrl.replace(/\/+$/, "") + "/service-areas/");
   const origin = url.origin;
   const seen = new Set();
@@ -81,16 +81,20 @@ export async function fetchServiceAreas({ token, baseUrl = API_BASE, fetchImpl =
   return [...rows.values()];
 }
 
-export async function fetchBookingServices({ token = readToken(), baseUrl = API_BASE, fetchImpl = djangoFetch, signal } = {}) {
-  if (!token) throw new Error("Please sign in again to load services.");
+async function fetchServiceList({ serviceAreaId, token, baseUrl = API_BASE, fetchImpl = djangoFetch, signal }) {
   let url = new URL(baseUrl.replace(/\/+$/, "") + "/services/");
   const origin = url.origin;
   const seen = new Set();
   const rows = new Map();
   while (url) {
-    if (url.origin !== origin || seen.has(url.href)) throw new Error("Invalid services pagination.");
+    if (url.origin !== origin) throw new Error("Invalid services pagination.");
+    if (serviceAreaId != null) url.searchParams.set("service-area", String(serviceAreaId));
+    if (seen.has(url.href)) throw new Error("Invalid services pagination.");
     seen.add(url.href);
-    const response = await fetchImpl(url.href, { signal, cache: "no-store", redirect: "error", headers: { Authorization: "Bearer " + token } });
+    const response = await fetchImpl(url.href, {
+      signal, cache: "no-store", redirect: "error",
+      headers: { Accept: "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) },
+    });
     if (!response.ok) throw new Error(await errorMessage(response, "Unable to load services. Please retry."));
     const data = await response.json();
     const page = Array.isArray(data) ? data : data?.results;
@@ -103,21 +107,15 @@ export async function fetchBookingServices({ token = readToken(), baseUrl = API_
   return [...rows.values()];
 }
 
-export async function fetchServicesByArea(serviceAreaId, { token = readToken(), baseUrl = API_BASE, fetchImpl = djangoFetch, signal } = {}) {
+export async function fetchBookingServices({ token = readToken(), ...options } = {}) {
+  if (!token) throw new Error("Please sign in again to load services.");
+  return fetchServiceList({ ...options, token });
+}
+
+export async function fetchServicesByArea(serviceAreaId, { token = readToken(), ...options } = {}) {
   const areaId = Number(serviceAreaId);
-  if (!Number.isInteger(areaId) || areaId <= 0) throw new Error("Select a valid service area.");
-  const url = new URL(baseUrl.replace(/\/+$/, "") + "/services/");
-  url.searchParams.set("service-area", String(areaId));
-  const response = await fetchImpl(url.href, {
-    signal, ...(token ? { headers: { Authorization: "Bearer " + token } } : {}),
-  });
-  if (!response.ok) throw new Error(await errorMessage(response, "Unable to load services. Please retry."));
-  const data = await response.json();
-  const rows = Array.isArray(data) ? data : data?.results;
-  if (!Array.isArray(rows) || rows.some(row => !Number.isInteger(row?.id) || row.id <= 0 || typeof row.name !== "string" || !row.name.trim())) {
-    throw new Error("Invalid services response.");
-  }
-  return rows;
+  if (!Number.isSafeInteger(areaId) || areaId <= 0) throw new Error("Select a valid service area.");
+  return fetchServiceList({ ...options, serviceAreaId: areaId, token });
 }
 
 export async function fetchTechnicians({ baseUrl = API_BASE, fetchImpl = djangoFetch, signal } = {}) {

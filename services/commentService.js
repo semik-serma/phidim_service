@@ -83,7 +83,7 @@ export function normalizeDjangoComment(c) {
 /**
  * Fetch all comments from Django backend
  */
-export async function fetchDjangoComments(articleId, { signal, token = readAccessToken(), fetchImpl = djangoFetch, baseUrl = DJANGO_API_BASE_URL } = {}) {
+export async function fetchDjangoComments(articleId, { signal, fetchImpl = djangoFetch, baseUrl = DJANGO_API_BASE_URL } = {}) {
   if (!articleId) throw new Error("An article is required to load comments.");
   const base = new URL(baseUrl.replace(/\/+$/, "") + "/");
   let url = new URL("comments/", base);
@@ -96,7 +96,7 @@ export async function fetchDjangoComments(articleId, { signal, token = readAcces
     const response = await fetchImpl(url.href, {
       signal,
       cache: "no-store",
-      headers: { Accept: "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) },
+      headers: { Accept: "application/json" },
     });
     if (!response.ok) throw new Error("Unable to load comments (" + response.status + ")");
     const data = await response.json();

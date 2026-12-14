@@ -1,0 +1,169 @@
+[1mdiff --git a/.gitignore b/.gitignore[m
+[1mindex 7619367..1018048 100644[m
+[1m--- a/.gitignore[m
+[1m+++ b/.gitignore[m
+[36m@@ -47,7 +47,6 @@[m [mcoverage/[m
+ # Next.js[m
+ # ==========================================[m
+ .next/[m
+[31m-.next-dev/[m
+ out/[m
+ [m
+ # ==========================================[m
+[36m@@ -122,4 +121,4 @@[m [mtest-results/[m
+ # Miscellaneous[m
+ # ==========================================[m
+ *.orig[m
+[31m-*.rej[m
+[32m+[m[32m*.rej[m
+\ No newline at end of file[m
+[1mdiff --git a/.next-dev/cache/webpack/edge-server-development/index.pack.gz b/.next-dev/cache/webpack/edge-server-development/index.pack.gz[m
+[1mnew file mode 100644[m
+[1mindex 0000000..de63075[m
+Binary files /dev/null and b/.next-dev/cache/webpack/edge-server-development/index.pack.gz differ
+[1mdiff --git a/.next-dev/cache/webpack/server-development/0.pack.gz b/.next-dev/cache/webpack/server-development/0.pack.gz[m
+[1mnew file mode 100644[m
+[1mindex 0000000..16d6ead[m
+Binary files /dev/null and b/.next-dev/cache/webpack/server-development/0.pack.gz differ
+[1mdiff --git a/.next-dev/cache/webpack/server-development/1.pack.gz b/.next-dev/cache/webpack/server-development/1.pack.gz[m
+[1mnew file mode 100644[m
+[1mindex 0000000..13e3bac[m
+Binary files /dev/null and b/.next-dev/cache/webpack/server-development/1.pack.gz differ
+[1mdiff --git a/.next-dev/cache/webpack/server-development/2.pack.gz b/.next-dev/cache/webpack/server-development/2.pack.gz[m
+[1mnew file mode 100644[m
+[1mindex 0000000..a87282f[m
+Binary files /dev/null and b/.next-dev/cache/webpack/server-development/2.pack.gz differ
+[1mdiff --git a/.next-dev/cache/webpack/server-development/3.pack.gz b/.next-dev/cache/webpack/server-development/3.pack.gz[m
+[1mnew file mode 100644[m
+[1mindex 0000000..570a50c[m
+Binary files /dev/null and b/.next-dev/cache/webpack/server-development/3.pack.gz differ
+[1mdiff --git a/.next-dev/cache/webpack/server-development/4.pack.gz b/.next-dev/cache/webpack/server-development/4.pack.gz[m
+[1mnew file mode 100644[m
+[1mindex 0000000..c5a5d3d[m
+Binary files /dev/null and b/.next-dev/cache/webpack/server-development/4.pack.gz differ
+[1mdiff --git a/.next-dev/cache/webpack/server-development/index.pack.gz b/.next-dev/cache/webpack/server-development/index.pack.gz[m
+[1mnew file mode 100644[m
+[1mindex 0000000..40e1d74[m
+Binary files /dev/null and b/.next-dev/cache/webpack/server-development/index.pack.gz differ
+[1mdiff --git a/.next-dev/cache/webpack/server-development/index.pack.gz.old b/.next-dev/cache/webpack/server-development/index.pack.gz.old[m
+[1mnew file mode 100644[m
+[1mindex 0000000..98352a1[m
+Binary files /dev/null and b/.next-dev/cache/webpack/server-development/index.pack.gz.old differ
+[1mdiff --git a/.next-dev/package.json b/.next-dev/package.json[m
+[1mnew file mode 100644[m
+[1mindex 0000000..7156107[m
+[1m--- /dev/null[m
+[1m+++ b/.next-dev/package.json[m
+[36m@@ -0,0 +1 @@[m
+[32m+[m[32m{"type": "commonjs"}[m
+\ No newline at end of file[m
+[1mdiff --git a/.next-dev/prerender-manifest.json b/.next-dev/prerender-manifest.json[m
+[1mnew file mode 100644[m
+[1mindex 0000000..68a8e74[m
+[1m--- /dev/null[m
+[1m+++ b/.next-dev/prerender-manifest.json[m
+[36m@@ -0,0 +1,11 @@[m
+[32m+[m[32m{[m
+[32m+[m[32m  "version": 4,[m
+[32m+[m[32m  "routes": {},[m
+[32m+[m[32m  "dynamicRoutes": {},[m
+[32m+[m[32m  "notFoundRoutes": [],[m
+[32m+[m[32m  "preview": {[m
+[32m+[m[32m    "previewModeId": "6acf88221e9aa712f176724e6a75891b",[m
+[32m+[m[32m    "previewModeSigningKey": "398a97587fa16d5bc3f9c2ce0c07a41939d1b049d96ec3cbc5dccb6f76eccb7f",[m
+[32m+[m[32m    "previewModeEncryptionKey": "41ec7b710ddf23bed4b2293bf34515ccb6620e7fa0b32c64188aba43b0ce45d0"[m
+[32m+[m[32m  }[m
+[32m+[m[32m}[m
+\ No newline at end of file[m
+[1mdiff --git a/.next-dev/react-loadable-manifest.json b/.next-dev/react-loadable-manifest.json[m
+[1mnew file mode 100644[m
+[1mindex 0000000..9e26dfe[m
+[1m--- /dev/null[m
+[1m+++ b/.next-dev/react-loadable-manifest.json[m
+[36m@@ -0,0 +1 @@[m
+[32m+[m[32m{}[m
+\ No newline at end of file[m
+[1mdiff --git a/.next-dev/routes-manifest.json b/.next-dev/routes-manifest.json[m
+[1mnew file mode 100644[m
+[1mindex 0000000..9337f45[m
+[1m--- /dev/null[m
+[1m+++ b/.next-dev/routes-manifest.json[m
+[36m@@ -0,0 +1 @@[m
+[32m+[m[32m{"version":3,"caseSensitive":false,"basePath":"","rewrites":{"beforeFiles":[],"afterFiles":[{"source":"/api/:path*","destination":"https://service.phidimservice.com.np/api/:path*","regex":"^\\/api(?:\\/((?:[^\\/]+?)(?:\\/(?:[^\\/]+?))*))?(?:\\/)?$","check":true}],"fallback":[]},"redirects":[{"source":"/:path+/","destination":"/:path+","permanent":true,"internal":true,"regex":"^(?:\\/((?:[^\\/]+?)(?:\\/(?:[^\\/]+?))*))\\/$"}],"headers":[]}[m
+\ No newline at end of file[m
+[1mdiff --git a/.next-dev/server/app-paths-manifest.json b/.next-dev/server/app-paths-manifest.json[m
+[1mnew file mode 100644[m
+[1mindex 0000000..9e26dfe[m
+[1m--- /dev/null[m
+[1m+++ b/.next-dev/server/app-paths-manifest.json[m
+[36m@@ -0,0 +1 @@[m
+[32m+[m[32m{}[m
+\ No newline at end of file[m
+[1mdiff --git a/.next-dev/server/interception-route-rewrite-manifest.js b/.next-dev/server/interception-route-rewrite-manifest.js[m
+[1mnew file mode 100644[m
+[1mindex 0000000..82d3ab1[m
+[1m--- /dev/null[m
+[1m+++ b/.next-dev/server/interception-route-rewrite-manifest.js[m
+[36m@@ -0,0 +1 @@[m
+[32m+[m[32mself.__INTERCEPTION_ROUTE_REWRITE_MANIFEST="[]"[m
+\ No newline at end of file[m
+[1mdiff --git a/.next-dev/server/middleware-build-manifest.js b/.next-dev/server/middleware-build-manifest.js[m
+[1mnew file mode 100644[m
+[1mindex 0000000..161dbe3[m
+[1m--- /dev/null[m
+[1m+++ b/.next-dev/server/middleware-build-manifest.js[m
+[36m@@ -0,0 +1,19 @@[m
+[32m+[m[32mglobalThis.__BUILD_MANIFEST = {[m
+[32m+[m[32m  "polyfillFiles": [[m
+[32m+[m[32m    "static/chunks/polyfills.js"[m
+[32m+[m[32m  ],[m
+[32m+[m[32m  "devFiles": [],[m
+[32m+[m[32m  "ampDevFiles": [],[m
+[32m+[m[32m  "lowPriorityFiles": [],[m
+[32m+[m[32m  "rootMainFiles": [],[m
+[32m+[m[32m  "rootMainFilesTree": {},[m
+[32m+[m[32m  "pages": {[m
+[32m+[m[32m    "/_app": [][m
+[32m+[m[32m  },[m
+[32m+[m[32m  "ampFirstPages": [][m
+[32m+[m[32m};[m
+[32m+[m[32mglobalThis.__BUILD_MANIFEST.lowPriorityFiles = [[m
+[32m+[m[32m"/static/" + process.env.__NEXT_BUILD_ID + "/_buildManifest.js",[m
+[32m+[m[32m,"/static/" + process.env.__NEXT_BUILD_ID + "/_ssgManifest.js",[m
+[32m+[m
+[32m+[m[32m];[m
+\ No newline at end of file[m
+[1mdiff --git a/.next-dev/server/middleware-manifest.json b/.next-dev/server/middleware-manifest.json[m
+[1mnew file mode 100644[m
+[1mindex 0000000..33872a3[m
+[1m--- /dev/null[m
+[1m+++ b/.next-dev/server/middleware-manifest.json[m
+[36m@@ -0,0 +1,6 @@[m
+[32m+[m[32m{[m
+[32m+[m[32m  "version": 3,[m
+[32m+[m[32m  "middleware": {},[m
+[32m+[m[32m  "functions": {},[m
+[32m+[m[32m  "sortedMiddleware": [][m
+[32m+[m[32m}[m
+\ No newline at end of file[m
+[1mdiff --git a/.next-dev/server/middleware-react-loadable-manifest.js b/.next-dev/server/middleware-react-loadable-manifest.js[m
+[1mnew file mode 100644[m
+[1mindex 0000000..ca34f09[m
+[1m--- /dev/null[m
+[1m+++ b/.next-dev/server/middleware-react-loadable-manifest.js[m
+[36m@@ -0,0 +1 @@[m
+[32m+[m[32mself.__REACT_LOADABLE_MANIFEST="{}"[m
+\ No newline at end of file[m
+[1mdiff --git a/.next-dev/server/next-font-manifest.js b/.next-dev/server/next-font-manifest.js[m
+[1mnew file mode 100644[m
+[1mindex 0000000..5cc97eb[m
+[1m--- /dev/null[m
+[1m+++ b/.next-dev/server/next-font-manifest.js[m
+[36m@@ -0,0 +1 @@[m
+[32m+[m[32mself.__NEXT_FONT_MANIFEST="{\"pages\":{},\"app\":{},\"appUsingSizeAdjust\":false,\"pagesUsingSizeAdjust\":false}"[m
+\ No newline at end of file[m
+[1mdiff --git a/.next-dev/server/next-font-manifest.json b/.next-dev/server/next-font-manifest.json[m
+[1mnew file mode 100644[m
+[1mindex 0000000..25f78e7[m
+[1m--- /dev/null[m
+[1m+++ b/.next-dev/server/next-font-manifest.js
